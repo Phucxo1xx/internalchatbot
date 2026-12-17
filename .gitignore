@@ -1,0 +1,34 @@
+# Thư viện và file build của Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+
+# Môi trường ảo và file tạm của Python (Backend)
+__pycache__/
+*.pyc
+venv/
+.venv/
+env/
+
+# Bảo mật và dữ liệu cục bộ (quan trọng)
+.env
+*.env
+*.db
+*.sqlite
+*.sqlite3
+
+# Dữ liệu runtime và tài liệu tải lên
+backend/chroma_db/
+backend/uploaded_docs/
+backend/uploads/
+backend/data/
+backend/*.json
+backend/__pycache__/
+
+# Hệ thống và công cụ
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
