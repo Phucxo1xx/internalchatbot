@@ -4,9 +4,10 @@ import {
   Plus, Send, FileText, Search, Bot, Lock, Menu, X, Download, 
   ChevronDown, Globe, Server, HardDrive, UserPlus, Users, 
   LogOut, Mail, Building, Trash2, CheckCircle, AlertCircle,
-  Calendar as CalendarIcon, Clock, CheckSquare, Edit3, CheckCircle2, AlertTriangle,
-  Bell, Check
+  Calendar as CalendarIcon, Clock, CheckSquare, Edit3, CheckCircle2, AlertTriangle, Scissors,
+  Sun, Moon, Bell, Check
 } from 'lucide-react';
+import LogoCropModal from './components/LogoCropModal.jsx';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:8001`;
 
@@ -58,79 +59,198 @@ const CATEGORY_TAGS = [
 const TRANSLATIONS = {
   vi: {
     appTitle: 'CorpAI Hub',
-    subTitle: 'Hệ thống Trợ lý AI & Tri thức Nội bộ Doanh nghiệp',
-    loginTitle: 'Đăng nhập Hệ thống',
-    userIdLabel: 'Mã Nhân viên (User ID)',
+    subTitle: 'Không gian làm việc & trợ lý tri thức nội bộ',
+    loginTitle: 'Đăng nhập',
+    userIdLabel: 'Mã nhân viên',
     passwordLabel: 'Mật khẩu',
-    loginBtn: 'Đăng nhập Hệ thống',
-    ssoFooter: 'Xác thực an toàn nội bộ (Enterprise SSO)',
-    newChat: 'Chat Mới',
-    database: 'Cơ sở dữ liệu',
-    userMgmt: 'Quản lý Nhân viên',
-    contacts: 'Danh bạ Email',
-    adminContacts: 'Giám sát Email (Admin)',
-    brandingSettings: 'Cài đặt Thương hiệu',
-    meetings: 'Lịch Cuộc họp',
-    tasks: 'Quản lý Công việc',
-    chatHistory: 'Lịch sử trò chuyện',
+    loginBtn: 'Đăng nhập',
+    ssoFooter: 'Xác thực tài khoản nội bộ',
+    newChat: 'Cuộc trò chuyện mới',
+    database: 'Tài liệu nội bộ',
+    userMgmt: 'Nhân viên & phân quyền',
+    contacts: 'Danh bạ email',
+    adminContacts: 'Quản trị danh bạ',
+    brandingSettings: 'Cài đặt thương hiệu',
+    meetings: 'Lịch họp',
+    tasks: 'Công việc',
+    chatHistory: 'Trò chuyện gần đây',
     logout: 'Đăng xuất',
-    uploadBtn: 'Upload Tài liệu',
-    placeholder: 'Hỏi AI nội bộ (Nhấn Enter để gửi)...',
-    securityFooter: 'Hệ thống mã hóa dữ liệu đầu-cuối. Cam kết Zero Data Retention (Không dùng dữ liệu để train AI).',
-    airGapped: 'Local Mode: Air-Gapped',
+    uploadBtn: 'Tải tài liệu lên',
+    placeholder: 'Nhắn cho trợ lý nội bộ... (Enter để gửi, Shift+Enter xuống dòng)',
+    securityFooter: 'Chạy cục bộ trên Ollama (qwen2.5:3b) · Dữ liệu lưu trong mạng nội bộ.',
+    airGapped: 'Nội bộ · Ollama',
     download: 'Tải file gốc',
-    thinking: 'Đang xử lý dữ liệu...',
+    thinking: 'Đang tra cứu dữ liệu nội bộ...',
     page: 'Trang',
-    docTableTitle: 'Quản lý Tri thức Vector DB',
-    userTableTitle: 'Danh sách Tài khoản & Phân quyền User ID',
-    searchPlaceholder: 'Tìm kiếm tài liệu...',
+    docTableTitle: 'Kho tài liệu nội bộ',
+    userTableTitle: 'Nhân viên & phân quyền',
+    searchPlaceholder: 'Tìm theo tên tài liệu hoặc nhãn...',
     colName: 'Tên tài liệu',
-    colType: 'Định dạng / Size',
-    colTag: 'Nhãn Nội dung',
-    colDate: 'Ngày lập chỉ mục',
-    colAccess: 'Phân quyền (RBAC)',
-    colStatus: 'Trạng thái Vector',
+    colType: 'Định dạng',
+    colTag: 'Nhãn',
+    colDate: 'Ngày cập nhật',
+    colAccess: 'Quyền truy cập AI',
+    colStatus: 'Chỉ mục vector',
     colAction: 'Thao tác',
-    statTotal: 'Tổng số tài liệu',
-    statIndexed: 'Đã Vectorize',
-    statStorage: 'Dung lượng Vector DB',
+    statTotal: 'Tổng tài liệu',
+    statIndexed: 'Đã lập chỉ mục',
+    statStorage: 'Dung lượng lưu trữ',
     
     // TASK DASHBOARD
-    taskTitle: 'Task Management Dashboard (Phân công & Tiến độ)',
-    btnNewTask: '+ Phân công công việc mới',
+    taskTitle: 'Quản lý công việc',
+    btnNewTask: 'Tạo công việc mới',
     statTotalTasks: 'Tổng công việc',
     statInProgress: 'Đang thực hiện',
     statCompleted: 'Đã hoàn thành',
     statTodo: 'Chưa bắt đầu',
-    filterDept: 'Lọc theo Phòng ban:',
+    filterDept: 'Phòng ban:',
     allDepts: 'Tất cả',
-    taskAssignee: 'Người thực hiện:',
-    taskTeam: 'Team phụ trách:',
-    taskDeadline: 'Hạn chót (Deadline):',
-    modalTaskTitle: 'Phân công Công việc Mới (Admin)',
+    taskAssignee: 'Phụ trách',
+    taskTeam: 'Phòng ban',
+    taskDeadline: 'Hạn chót',
+    modalTaskTitle: 'Phân công công việc mới',
     taskNameInput: 'Tên công việc',
-    taskDescInput: 'Mô tả chi tiết công việc',
-    taskDeptInput: 'Gán cho Team / Phòng ban',
+    taskDescInput: 'Mô tả chi tiết',
+    taskDeptInput: 'Phòng ban phụ trách',
     taskPriorityInput: 'Mức độ ưu tiên',
-    taskAssigneeNameInput: 'Tên Người thực hiện',
-    btnConfirmTask: 'Tạo & Phân công Công việc',
+    taskAssigneeNameInput: 'Người thực hiện',
+    btnConfirmTask: 'Tạo công việc',
     
     // MEETINGS & CALENDAR
-    meetingTitle: 'Quản lý Lịch Cuộc họp Doanh nghiệp',
-    btnNewMeeting: 'Lên lịch cuộc họp mới',
-    prevMonth: '◄ Tháng trước',
+    meetingTitle: 'Lịch cuộc họp',
+    btnNewMeeting: 'Tạo lịch họp',
+    prevMonth: 'Tháng trước',
     today: 'Hôm nay',
-    nextMonth: 'Tháng sau ►',
-    mtgSavedCount: 'cuộc họp lưu trên CSDL',
-    dayMon: 'Thứ 2', dayTue: 'Thứ 3', dayWed: 'Thứ 4', dayThu: 'Thứ 5', dayFri: 'Thứ 6', daySat: 'Thứ 7', daySun: 'CN',
-    modalMeetingTitle: 'Lên Lịch Cuộc họp Mới',
+    nextMonth: 'Tháng sau',
+    mtgSavedCount: 'cuộc họp',
+    dayMon: 'T2', dayTue: 'T3', dayWed: 'T4', dayThu: 'T5', dayFri: 'T6', daySat: 'T7', daySun: 'CN',
+    modalMeetingTitle: 'Lên lịch cuộc họp mới',
     mtgTitleInput: 'Tiêu đề cuộc họp',
     mtgDateInput: 'Ngày diễn ra',
-    mtgLocationInput: 'Địa điểm / Phòng họp',
+    mtgLocationInput: 'Phòng họp / Địa điểm',
     mtgStartInput: 'Giờ bắt đầu',
     mtgEndInput: 'Giờ kết thúc',
-    mtgLeadInput: 'Người chủ trì (Lead)',
+    mtgLeadInput: 'Người chủ trì',
     mtgSecretaryInput: 'Thư ký biên bản',
+    btnConfirmMeeting: 'Lưu lịch họp',
+    trackingTitle: 'Điểm danh thành viên tham dự',
+    presentCount: 'Có mặt:',
+    absentCount: 'Vắng mặt:',
+    colAttendance: 'Điểm danh',
+    colUserId: 'Mã NV',
+    colFullName: 'Họ và tên',
+    colStatusPresent: 'Trạng thái',
+    colAbsentReason: 'Lý do vắng mặt',
+    mtgSummaryTitle: 'Nội dung & kết luận cuộc họp',
+    btnExportWord: 'Xuất biên bản (.docx)',
+    btnSaveAllTracking: 'Lưu cập nhật',
+    btnSavingTracking: 'Đang lưu...',
+
+    // CONTACTS & EMAIL
+    contactsTitle: 'Danh bạ nội bộ',
+    adminContactsTitle: 'Quản trị danh bạ email',
+    searchContactPlaceholder: 'Tìm theo tên, email, mã NV hoặc phòng ban...',
+    colEmail: 'Email',
+    colDepartment: 'Phòng ban',
+    colPosition: 'Chức vụ',
+
+    // COMMON & NAV
+    switchToLight: 'Chuyển sang giao diện Sáng',
+    switchToDark: 'Chuyển sang giao diện Tối',
+    openMenu: 'Mở menu',
+    closeMenu: 'Đóng menu',
+    sendMessage: 'Gửi tin nhắn',
+    mobileNavLabel: 'Điều hướng nhanh trên điện thoại',
+    adminSection: 'Quản trị',
+    navChat: 'Chat',
+    navDocs: 'Tài liệu',
+    navTasks: 'Công việc',
+    navMeetings: 'Lịch họp',
+    navMenu: 'Menu',
+    save: 'Lưu',
+    add: 'Thêm',
+    cancel: 'Hủy',
+    edit: 'Sửa',
+    update: 'Cập nhật',
+    delete: 'Xóa',
+    saving: 'Đang lưu...',
+    saveChanges: 'Lưu thay đổi',
+
+    // LOGIN
+    loginUserIdPlaceholder: 'NV001 hoặc ADMIN01',
+    loginPasswordPlaceholder: 'Nhập mật khẩu',
+    loginMissingFields: 'Vui lòng nhập đầy đủ Mã nhân viên và Mật khẩu!',
+    loginFailed: 'Đăng nhập thất bại!',
+    backendConnectError: 'Không thể kết nối tới máy chủ Backend!',
+
+    // CHAT
+    sampleChatTitle: 'Hỏi về ngày nghỉ phép',
+    chatGreetingPrefix: 'Xin chào',
+    chatGreetingFallback: 'bạn',
+    chatWelcomeSubtitle: 'Tra cứu nhanh tài liệu nội bộ, lịch họp, công việc và danh bạ nhân sự.',
+    quickPrompts: [
+      'Sắp tới tôi có lịch họp gì?',
+      'Danh sách công việc đang thực hiện',
+      'Cho tôi danh bạ email nhân sự',
+      'Tóm tắt tài liệu nội bộ hiện có'
+    ],
+    youLabel: 'Bạn',
+    aiAssistantLabel: 'Trợ lý AI',
+    viewOnly: 'Chỉ xem',
+    chatConnectError: 'Lỗi: Không thể kết nối với máy chủ Ollama/FastAPI nội bộ.',
+
+    // DATABASE & UPLOAD MODAL
+    docsUnit: 'tài liệu',
+    storageTotalPrefix: 'Tổng',
+    colDownloadPolicy: 'Tải file gốc',
+    allStaff: 'Tất cả nhân viên',
+    adminOnly: 'Chỉ quản trị viên',
+    adminOnlyShort: 'Chỉ quản trị',
+    downloadRoleBased: 'Theo phòng ban',
+    downloadRoleBasedAdmin: 'Theo phòng ban & quản trị',
+    askOnlyTooltip: 'Chỉ được hỏi AI, không được tải file',
+    deleteDocTooltip: 'Gỡ tài liệu khỏi hệ thống',
+    unsavedChanges: 'thay đổi chưa lưu',
+    uploadModalTitle: 'Tải tài liệu lên kho tri thức',
+    uploadSelectFileLabel: 'Chọn tệp (.pdf, .docx, .xlsx, .xls, .txt)',
+    chooseFileBtn: 'Chọn tệp',
+    noFileChosen: 'Chưa chọn tệp',
+    uploadCategoryLabel: 'Nhãn phân loại',
+    uploadAccessLabel: 'Quyền truy cập AI',
+    uploadDownloadLabel: 'Quyền tải file gốc',
+    uploadSubmitBtn: 'Tải lên & lập chỉ mục',
+    uploadSubmittingBtn: 'Đang xử lý & lập chỉ mục...',
+    categoryTags: {
+      'Nội bộ': 'Nội bộ',
+      'Chính sách': 'Chính sách',
+      'Quy trình': 'Quy trình',
+      'Bảo mật': 'Bảo mật',
+      'Dự án': 'Dự án'
+    },
+
+    // TASKS EXTRA
+    priorities: {
+      'Gấp': 'Gấp',
+      'Urgent': 'Gấp',
+      'Cao': 'Cao',
+      'High': 'Cao',
+      'Trung bình': 'Trung bình',
+      'Medium': 'Trung bình',
+      'Thấp': 'Thấp',
+      'Low': 'Thấp'
+    },
+    statOnHold: 'Tạm dừng',
+    taskNamePlaceholder: 'Ví dụ: Nâng cấp máy chủ dữ liệu quý 4',
+    taskDescPlaceholder: 'Mô tả yêu cầu và đầu ra công việc...',
+    taskDeptAll: 'Toàn công ty',
+    taskAssigneePlaceholder: 'Nhập tên người thực hiện',
+
+    // MEETINGS EXTRA
+    mtgTitlePlaceholder: 'Ví dụ: Họp đánh giá dự án AI quý 4',
+    mtgLocationPlaceholder: 'Ví dụ: Phòng họp A - Tầng 3',
+    defaultMeetingLocation: 'Phòng họp A - Tầng 3',
+    mtgLeadPlaceholder: 'Nhập tên người chủ trì',
+    mtgSecretaryPlaceholder: 'Nhập tên thư ký biên bản',
     mtgAttendeeRoleFilter: 'Lọc theo vai trò',
     mtgAllRoles: 'Tất cả vai trò',
     mtgUnassignedRole: 'Chưa phân vai trò',
@@ -139,105 +259,290 @@ const TRANSLATIONS = {
     mtgClearAttendees: 'Bỏ chọn',
     mtgNoAttendees: 'Không có nhân viên trong vai trò này',
     mtgSelected: 'đã chọn',
-    btnConfirmMeeting: 'Xác nhận Lên lịch Cuộc họp',
-    trackingTitle: 'Bảng Điểm danh Nhân viên (Tích ô để chuyển trạng thái)',
-    presentCount: 'Có mặt:',
-    absentCount: 'Vắng mặt:',
-    colAttendance: 'Tích điểm danh',
-    colUserId: 'Mã NV',
-    colFullName: 'Họ và Tên Nhân viên',
-    colStatusPresent: 'Trạng thái',
-    colAbsentReason: 'Lý do vắng mặt (nếu có)',
-    mtgSummaryTitle: 'Tóm tắt Nội dung & Kết luận cuộc họp (Do Thư ký ghi nhận)',
-    btnExportWord: 'Xuất Biên bản cuộc họp (.docx)',
-    btnSaveAllTracking: 'Lưu Tất Cả Thông Tin',
-    btnSavingTracking: 'Đang lưu CSDL...',
-
-    // CONTACTS & EMAIL
-    contactsTitle: 'Danh bạ Email Nội bộ Doanh nghiệp',
-    adminContactsTitle: 'Trang Giám sát & Quản trị Email Hệ thống',
-    searchContactPlaceholder: 'Tra cứu theo Tên, Email, Mã NV hoặc Phòng ban...',
-    colEmail: 'Địa chỉ Email',
-    colDepartment: 'Phòng ban',
-    colPosition: 'Chức vụ',
+    unassigned: 'Chưa chọn',
+    statusPresent: 'Có mặt',
+    statusAbsent: 'Vắng mặt',
+    absentReasonPlaceholder: 'Nhập lý do...',
+    noReasonDefault: 'Chưa nhập lý do',
+    mtgSummaryPlaceholder: 'Ghi nhận nội dung chính và kết luận cuộc họp...',
     deleteReadNotification: 'Xóa thông báo đã đọc',
-    notificationDeleteError: 'Không thể xóa thông báo.'
+    notificationDeleteError: 'Không thể xóa thông báo.',
+    notificationsTitle: 'Thông báo',
+    notificationsUnread: 'chưa đọc',
+    notificationsMarkAllRead: 'Đánh dấu tất cả đã đọc',
+    notificationsClose: 'Đóng thông báo',
+    notificationsLoadError: 'Không thể tải thông báo.',
+    notificationsUpdateError: 'Không thể cập nhật thông báo.',
+    notificationsEmptyTitle: 'Bạn đã xem hết thông báo.',
+    notificationsEmptySubtitle: 'Tài liệu, lịch họp và công việc mới sẽ xuất hiện tại đây.',
+    notIndexedLabel: 'Chưa lập chỉ mục',
+    notIndexedTooltip: 'Tải lại tệp này để lập chỉ mục và phân quyền truy cập.',
+    alertExportPdfError: 'Không thể xuất báo cáo PDF!',
+    alertAdminOnlyScheduleMeeting: 'Chỉ quản trị viên mới có quyền lên lịch cuộc họp!',
+    updateLabel: 'Cập nhật',
+
+    // CONTACTS & USERS EXTRA
+    editContactTitle: 'Chỉnh sửa liên hệ email',
+    addContactTitle: 'Thêm liên hệ email mới',
+    fullNamePlaceholder: 'Ví dụ: Nguyễn Văn C',
+    positionPlaceholder: 'Ví dụ: Chuyên viên cao cấp',
+    addEmailBtn: 'Thêm email',
+    foundEmailsText: 'Tìm thấy {count} email',
+    statTotalEmails: 'Tổng tài khoản email',
+    companyEmailList: 'Danh sách email toàn công ty',
+    localJsonStorage: 'Lưu trữ nội bộ · JSON',
+    editUserTitle: 'Chỉnh sửa thông tin nhân viên',
+    addUserTitle: 'Thêm tài khoản nhân viên mới',
+    roleRbacLabel: 'Vai trò (RBAC)',
+    statusActive: 'Đang hoạt động',
+    statusInactive: 'Đã khóa',
+    toggleStatusTooltip: 'Đổi trạng thái',
+
+    // BRANDING
+    brandingCompanyName: 'Tên doanh nghiệp',
+    brandingLogoUrl: 'URL Logo',
+    brandingUploadFromDevice: 'Tải từ máy',
+    brandingEditCropBtn: 'Chỉnh / Cắt',
+    brandingEditCropTooltip: 'Cắt, thu phóng và xoay logo',
+    brandingWatermarkUrl: 'URL Watermark nền',
+    brandingWatermarkOpacity: 'Độ rõ Watermark nền',
+    brandingWatermarkFit: 'Kiểu hiển thị hình nền',
+    brandingFitCover: 'Phủ kín nền (phù hợp ảnh nền)',
+    brandingFitContain: 'Vừa khung ở giữa (phù hợp logo)',
+    brandingSidebarColor: 'Màu thanh điều hướng bên trái',
+    brandingRightSidebarColor: 'Màu thanh truy cập nhanh bên phải',
+    rightQuickAccessLabel: 'Thanh truy cập nhanh',
+    brandingPreviewSidebar: 'Xem trước Logo trên thanh bên',
+    brandingAdjustCrop: 'Căn chỉnh / Cắt',
+    brandingPreviewWatermark: 'Xem trước Watermark nền',
+    brandingNoWatermark: 'Chưa có hình nền',
+    brandingSampleMessage: 'Tin nhắn mẫu trên nền',
+    brandingSaveBtn: 'Lưu cấu hình thương hiệu',
+
+    // ALERTS & CONFIRMS
+    alertBrandingSaved: 'Đã cập nhật nhận diện thương hiệu thành công!',
+    alertSaveConfigError: 'Lỗi khi lưu cấu hình: ',
+    alertUploadBrandingError: 'Lỗi khi tải hình thương hiệu: ',
+    alertAdminOnlyDeleteDoc: 'Chỉ quản trị viên mới có quyền gỡ tài liệu khỏi CSDL!',
+    confirmDeleteDoc: "XÁC NHẬN GỠ TÀI LIỆU:\n\nBạn có chắc chắn muốn gỡ vĩnh viễn tài liệu '{file}'?\nThao tác này sẽ xóa file gốc và toàn bộ chỉ mục vector.",
+    alertErrorPrefix: 'Lỗi: ',
+    alertUserValidation: 'Vui lòng điền đầy đủ Mã nhân viên và Họ tên!',
+    alertCannotDeactivateAdmin: 'Không thể vô hiệu hóa tài khoản Admin tối cao!',
+    actionReactivate: 'KÍCH HOẠT LẠI',
+    actionDeactivate: 'DỪNG HOẠT ĐỘNG',
+    confirmToggleUserStatus: 'Bạn có chắc muốn {action} tài khoản {id} ({name})?',
+    alertStatusUpdateError: 'Lỗi khi cập nhật trạng thái!',
+    alertAdminOnlyEdit: 'Chỉ quản trị viên mới có quyền chỉnh sửa!',
+    alertDocMetaSaved: 'Đã lưu toàn bộ thay đổi vào CSDL thành công!',
+    alertDocMetaSaveError: 'Lỗi khi lưu thay đổi!',
+    alertTrackingSaved: 'Đã lưu tất cả thông tin điểm danh & tóm tắt cuộc họp!',
+    alertMeetingTitleRequired: 'Vui lòng nhập tiêu đề cuộc họp!',
+    alertMeetingScheduled: 'Đã lên lịch cuộc họp thành công!',
+    alertExportWordError: 'Lỗi khi xuất file Word: ',
+    alertTaskAssigned: 'Đã phân công công việc mới thành công!',
+    alertUpdateError: 'Lỗi cập nhật!',
+    confirmDeleteTask: 'Bạn có chắc muốn xóa công việc {id}?',
+    alertDeleteTaskError: 'Lỗi xóa công việc!',
+    alertContactValidation: 'Vui lòng điền đầy đủ Mã nhân viên và Email!',
+    confirmDeleteContact: 'Bạn có chắc chắn muốn xóa nhân viên {id} khỏi danh bạ email không?',
+    alertUploadError: 'Lỗi tải lên: ',
+    alertUploadProcessError: 'Không thể xử lý tài liệu',
+    alertDownloadError: 'Lỗi tải file!'
   },
   en: {
     appTitle: 'CorpAI Hub',
-    subTitle: 'Enterprise AI Assistant & Internal Knowledge System',
-    loginTitle: 'System Login',
-    userIdLabel: 'Employee ID (User ID)',
+    subTitle: 'Internal workplace & knowledge assistant',
+    loginTitle: 'Sign in',
+    userIdLabel: 'Employee ID',
     passwordLabel: 'Password',
-    loginBtn: 'Log In System',
-    ssoFooter: 'Secure Internal SSO Authentication',
-    newChat: 'New Chat',
-    database: 'Knowledge Base',
-    userMgmt: 'User Management',
-    contacts: 'Email Contacts',
-    adminContacts: 'Email Oversight (Admin)',
-    brandingSettings: 'Brand Settings',
-    meetings: 'Meeting Calendar',
-    tasks: 'Task Dashboard',
-    chatHistory: 'Chat History',
-    logout: 'Logout',
-    uploadBtn: 'Upload Doc',
-    placeholder: 'Ask Internal AI (Press Enter)...',
-    securityFooter: 'End-to-end data encryption. Zero Data Retention commitment (Data is never used to train AI models).',
-    airGapped: 'Local Mode: Air-Gapped',
-    download: 'Original File',
-    thinking: 'Processing query...',
+    loginBtn: 'Sign in',
+    ssoFooter: 'Internal account authentication',
+    newChat: 'New chat',
+    database: 'Documents',
+    userMgmt: 'People & access',
+    contacts: 'Directory',
+    adminContacts: 'Directory admin',
+    brandingSettings: 'Workspace branding',
+    meetings: 'Meetings',
+    tasks: 'Tasks',
+    chatHistory: 'Recent chats',
+    logout: 'Sign out',
+    uploadBtn: 'Upload file',
+    placeholder: 'Message internal assistant... (Enter to send, Shift+Enter for new line)',
+    securityFooter: 'Running locally on Ollama (qwen2.5:3b) · Internal data stays on-premise.',
+    airGapped: 'Local · Ollama',
+    download: 'Download',
+    thinking: 'Searching internal workspace...',
     page: 'Page',
-    docTableTitle: 'Vector DB Knowledge Management',
-    userTableTitle: 'User ID Access Control List',
-    searchPlaceholder: 'Search documents...',
-    colName: 'Document Name',
-    colType: 'Format / Size',
-    colTag: 'Category Tag',
-    colDate: 'Indexed Date',
-    colAccess: 'Access Control',
-    colStatus: 'Vector Status',
+    docTableTitle: 'Internal documents',
+    userTableTitle: 'People & access',
+    searchPlaceholder: 'Search by file name or tag...',
+    colName: 'Document',
+    colType: 'Format',
+    colTag: 'Tag',
+    colDate: 'Updated',
+    colAccess: 'AI access',
+    colStatus: 'Vector index',
     colAction: 'Actions',
-    statTotal: 'Total Documents',
-    statIndexed: 'Vectorized',
-    statStorage: 'Vector Storage',
+    statTotal: 'Total files',
+    statIndexed: 'Indexed',
+    statStorage: 'Storage used',
 
     // TASK DASHBOARD
-    taskTitle: 'Task Management Dashboard (Assignment & Progress)',
-    btnNewTask: 'Assign New Task',
-    statTotalTasks: 'Total Tasks',
-    statInProgress: 'In Progress',
+    taskTitle: 'Tasks',
+    btnNewTask: 'New task',
+    statTotalTasks: 'Total tasks',
+    statInProgress: 'In progress',
     statCompleted: 'Completed',
-    statTodo: 'To Do',
-    filterDept: 'Filter by Dept:',
+    statTodo: 'To do',
+    filterDept: 'Department:',
     allDepts: 'All',
-    taskAssignee: 'Assignee:',
-    taskTeam: 'Department:',
-    taskDeadline: 'Deadline:',
-    modalTaskTitle: 'Assign New Task (Admin)',
-    taskNameInput: 'Task Title',
-    taskDescInput: 'Detailed Description',
-    taskDeptInput: 'Department / Team',
-    taskPriorityInput: 'Priority Level',
-    taskAssigneeNameInput: 'Assignee Name',
-    btnConfirmTask: 'Create & Assign Task',
+    taskAssignee: 'Assignee',
+    taskTeam: 'Department',
+    taskDeadline: 'Due date',
+    modalTaskTitle: 'Create task',
+    taskNameInput: 'Title',
+    taskDescInput: 'Description',
+    taskDeptInput: 'Department',
+    taskPriorityInput: 'Priority',
+    taskAssigneeNameInput: 'Assignee name',
+    btnConfirmTask: 'Create task',
 
     // MEETINGS & CALENDAR
-    meetingTitle: 'Enterprise Meeting Calendar Management',
-    btnNewMeeting: 'Schedule New Meeting',
-    prevMonth: '◄ Prev Month',
+    meetingTitle: 'Meetings',
+    btnNewMeeting: 'Schedule meeting',
+    prevMonth: 'Previous',
     today: 'Today',
-    nextMonth: 'Next Month ►',
-    mtgSavedCount: 'meetings saved in DB',
+    nextMonth: 'Next',
+    mtgSavedCount: 'meetings',
     dayMon: 'Mon', dayTue: 'Tue', dayWed: 'Wed', dayThu: 'Thu', dayFri: 'Fri', daySat: 'Sat', daySun: 'Sun',
-    modalMeetingTitle: 'Schedule New Meeting',
-    mtgTitleInput: 'Meeting Title',
-    mtgDateInput: 'Meeting Date',
-    mtgLocationInput: 'Location / Room',
-    mtgStartInput: 'Start Time',
-    mtgEndInput: 'End Time',
-    mtgLeadInput: 'Meeting Lead',
-    mtgSecretaryInput: 'Secretary',
+    modalMeetingTitle: 'Schedule meeting',
+    mtgTitleInput: 'Title',
+    mtgDateInput: 'Date',
+    mtgLocationInput: 'Room / Location',
+    mtgStartInput: 'Start time',
+    mtgEndInput: 'End time',
+    mtgLeadInput: 'Host',
+    mtgSecretaryInput: 'Note taker',
+    btnConfirmMeeting: 'Save meeting',
+    trackingTitle: 'Attendance roster',
+    presentCount: 'Present:',
+    absentCount: 'Absent:',
+    colAttendance: 'Present',
+    colUserId: 'ID',
+    colFullName: 'Full name',
+    colStatusPresent: 'Status',
+    colAbsentReason: 'Absence note',
+    mtgSummaryTitle: 'Meeting notes & decisions',
+    btnExportWord: 'Export minutes (.docx)',
+    btnSaveAllTracking: 'Save changes',
+    btnSavingTracking: 'Saving...',
+
+    // CONTACTS & EMAIL
+    contactsTitle: 'Directory',
+    adminContactsTitle: 'Directory admin',
+    searchContactPlaceholder: 'Search by name, email, ID, or department...',
+    colEmail: 'Email',
+    colDepartment: 'Department',
+    colPosition: 'Role',
+
+    // COMMON & NAV
+    switchToLight: 'Switch to Light mode',
+    switchToDark: 'Switch to Dark mode',
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
+    sendMessage: 'Send message',
+    mobileNavLabel: 'Mobile quick navigation',
+    adminSection: 'Administration',
+    navChat: 'Chat',
+    navDocs: 'Docs',
+    navTasks: 'Tasks',
+    navMeetings: 'Meetings',
+    navMenu: 'Menu',
+    save: 'Save',
+    add: 'Add',
+    cancel: 'Cancel',
+    edit: 'Edit',
+    update: 'Update',
+    delete: 'Delete',
+    saving: 'Saving...',
+    saveChanges: 'Save changes',
+
+    // LOGIN
+    loginUserIdPlaceholder: 'NV001 or ADMIN01',
+    loginPasswordPlaceholder: 'Enter password',
+    loginMissingFields: 'Please enter Employee ID and Password!',
+    loginFailed: 'Login failed!',
+    backendConnectError: 'Cannot connect to Backend Server!',
+
+    // CHAT
+    sampleChatTitle: 'Leave Policy Inquiry',
+    chatGreetingPrefix: 'Hello',
+    chatGreetingFallback: 'there',
+    chatWelcomeSubtitle: 'Search internal documents, meeting schedules, tasks, and staff contacts.',
+    quickPrompts: [
+      'What upcoming meetings do I have?',
+      'Show tasks currently in progress',
+      'List the internal staff email directory',
+      'Summarize our uploaded internal documents'
+    ],
+    youLabel: 'You',
+    aiAssistantLabel: 'AI Assistant',
+    viewOnly: 'View only',
+    chatConnectError: 'Error: Cannot connect to local Ollama/FastAPI server.',
+
+    // DATABASE & UPLOAD MODAL
+    docsUnit: 'files',
+    storageTotalPrefix: 'Total',
+    colDownloadPolicy: 'Download access',
+    allStaff: 'All employees',
+    adminOnly: 'Admins only',
+    adminOnlyShort: 'Admin only',
+    downloadRoleBased: 'By department',
+    downloadRoleBasedAdmin: 'By department & admin',
+    askOnlyTooltip: 'AI Q&A only, download disabled',
+    deleteDocTooltip: 'Remove document from system',
+    unsavedChanges: 'unsaved changes',
+    uploadModalTitle: 'Upload document to knowledge base',
+    uploadSelectFileLabel: 'Select file (.pdf, .docx, .xlsx, .xls, .txt)',
+    chooseFileBtn: 'Choose file',
+    noFileChosen: 'No file chosen',
+    uploadCategoryLabel: 'Category tag',
+    uploadAccessLabel: 'AI access permission',
+    uploadDownloadLabel: 'Original file download policy',
+    uploadSubmitBtn: 'Upload & index',
+    uploadSubmittingBtn: 'Processing & indexing...',
+    categoryTags: {
+      'Nội bộ': 'Internal',
+      'Chính sách': 'Policy',
+      'Quy trình': 'Process',
+      'Bảo mật': 'Security',
+      'Dự án': 'Project'
+    },
+
+    // TASKS EXTRA
+    priorities: {
+      'Gấp': 'Urgent',
+      'Urgent': 'Urgent',
+      'Cao': 'High',
+      'High': 'High',
+      'Trung bình': 'Medium',
+      'Medium': 'Medium',
+      'Thấp': 'Low',
+      'Low': 'Low'
+    },
+    statOnHold: 'On hold',
+    taskNamePlaceholder: 'e.g. Q4 database server upgrade',
+    taskDescPlaceholder: 'Describe requirements and expected deliverables...',
+    taskDeptAll: 'Company-wide',
+    taskAssigneePlaceholder: 'Enter assignee name',
+
+    // MEETINGS EXTRA
+    mtgTitlePlaceholder: 'e.g. Q4 AI project review meeting',
+    mtgLocationPlaceholder: 'e.g. Meeting Room A - Floor 3',
+    defaultMeetingLocation: 'Meeting Room A - Floor 3',
+    mtgLeadPlaceholder: 'Enter meeting host',
+    mtgSecretaryPlaceholder: 'Enter note taker',
     mtgAttendeeRoleFilter: 'Filter by role',
     mtgAllRoles: 'All roles',
     mtgUnassignedRole: 'Unassigned',
@@ -246,82 +551,148 @@ const TRANSLATIONS = {
     mtgClearAttendees: 'Clear selection',
     mtgNoAttendees: 'No employees in this role',
     mtgSelected: 'selected',
-    btnConfirmMeeting: 'Confirm Meeting Schedule',
-    trackingTitle: 'Employee Attendance Roster (Toggle Checkbox)',
-    presentCount: 'Present:',
-    absentCount: 'Absent:',
-    colAttendance: 'Attendance Check',
-    colUserId: 'User ID',
-    colFullName: 'Full Name',
-    colStatusPresent: 'Status',
-    colAbsentReason: 'Reason for Absence (if any)',
-    mtgSummaryTitle: 'Meeting Minutes & Summary (Logged by Secretary)',
-    btnExportWord: 'Export Meeting Minutes (.docx)',
-    btnSaveAllTracking: 'Save All Information',
-    btnSavingTracking: 'Saving DB...',
-
-    // CONTACTS & EMAIL
-    contactsTitle: 'Enterprise Internal Email Directory',
-    adminContactsTitle: 'System Email Oversight & Management',
-    searchContactPlaceholder: 'Search by Name, Email, User ID or Dept...',
-    colEmail: 'Official Email',
-    colDepartment: 'Department',
-    colPosition: 'Position',
+    unassigned: 'Unassigned',
+    statusPresent: 'Present',
+    statusAbsent: 'Absent',
+    absentReasonPlaceholder: 'Enter reason...',
+    noReasonDefault: 'No reason provided',
+    mtgSummaryPlaceholder: 'Record key discussion points and decisions...',
     deleteReadNotification: 'Delete read notification',
-    notificationDeleteError: 'Unable to delete notification.'
+    notificationDeleteError: 'Unable to delete notification.',
+    notificationsTitle: 'Notifications',
+    notificationsUnread: 'unread',
+    notificationsMarkAllRead: 'Mark all as read',
+    notificationsClose: 'Close notifications',
+    notificationsLoadError: 'Unable to load notifications.',
+    notificationsUpdateError: 'Unable to update notifications.',
+    notificationsEmptyTitle: "You're all caught up.",
+    notificationsEmptySubtitle: 'New files, meetings, and tasks will appear here.',
+    notIndexedLabel: 'Not indexed',
+    notIndexedTooltip: 'Re-upload this file to index it and assign access.',
+    alertExportPdfError: 'Unable to export PDF report!',
+    alertAdminOnlyScheduleMeeting: 'Only administrators can schedule meetings!',
+    updateLabel: 'Update',
+
+    // CONTACTS & USERS EXTRA
+    editContactTitle: 'Edit email contact',
+    addContactTitle: 'Add new email contact',
+    fullNamePlaceholder: 'e.g. Alex Carter',
+    positionPlaceholder: 'e.g. Senior Specialist',
+    addEmailBtn: 'Add email',
+    foundEmailsText: 'Found {count} emails',
+    statTotalEmails: 'Total email accounts',
+    companyEmailList: 'Company-wide email directory',
+    localJsonStorage: 'Local storage · JSON',
+    editUserTitle: 'Edit employee details',
+    addUserTitle: 'Add new employee account',
+    roleRbacLabel: 'Role (RBAC)',
+    statusActive: 'Active',
+    statusInactive: 'Inactive',
+    toggleStatusTooltip: 'Toggle status',
+
+    // BRANDING
+    brandingCompanyName: 'Company name',
+    brandingLogoUrl: 'Logo URL',
+    brandingUploadFromDevice: 'Upload file',
+    brandingEditCropBtn: 'Edit / Crop',
+    brandingEditCropTooltip: 'Crop, zoom, and rotate logo',
+    brandingWatermarkUrl: 'Background watermark URL',
+    brandingWatermarkOpacity: 'Watermark opacity',
+    brandingWatermarkFit: 'Background display mode',
+    brandingFitCover: 'Fill background (best for photos)',
+    brandingFitContain: 'Fit centered (best for logos)',
+    brandingSidebarColor: 'Left sidebar color',
+    brandingRightSidebarColor: 'Right quick-access bar color',
+    rightQuickAccessLabel: 'Quick access bar',
+    brandingPreviewSidebar: 'Sidebar logo preview',
+    brandingAdjustCrop: 'Adjust / Crop',
+    brandingPreviewWatermark: 'Background watermark preview',
+    brandingNoWatermark: 'No background image set',
+    brandingSampleMessage: 'Sample message over background',
+    brandingSaveBtn: 'Save branding settings',
+
+    // ALERTS & CONFIRMS
+    alertBrandingSaved: 'Branding settings updated successfully!',
+    alertSaveConfigError: 'Failed to save settings: ',
+    alertUploadBrandingError: 'Failed to upload branding image: ',
+    alertAdminOnlyDeleteDoc: 'Only administrators can remove documents from the database!',
+    confirmDeleteDoc: "CONFIRM DOCUMENT REMOVAL:\n\nAre you sure you want to permanently remove '{file}'?\nThis will delete the original file and all vector chunks.",
+    alertErrorPrefix: 'Error: ',
+    alertUserValidation: 'Please enter both Employee ID and Full Name!',
+    alertCannotDeactivateAdmin: 'Cannot deactivate the primary Administrator account!',
+    actionReactivate: 'REACTIVATE',
+    actionDeactivate: 'DEACTIVATE',
+    confirmToggleUserStatus: 'Are you sure you want to {action} account {id} ({name})?',
+    alertStatusUpdateError: 'Failed to update status!',
+    alertAdminOnlyEdit: 'Only administrators can edit this!',
+    alertDocMetaSaved: 'All changes saved to the database successfully!',
+    alertDocMetaSaveError: 'Failed to save changes!',
+    alertTrackingSaved: 'Saved all attendance and meeting summary details!',
+    alertMeetingTitleRequired: 'Please enter a meeting title!',
+    alertMeetingScheduled: 'Meeting scheduled successfully!',
+    alertExportWordError: 'Failed to export Word file: ',
+    alertTaskAssigned: 'New task assigned successfully!',
+    alertUpdateError: 'Update failed!',
+    confirmDeleteTask: 'Are you sure you want to delete task {id}?',
+    alertDeleteTaskError: 'Failed to delete task!',
+    alertContactValidation: 'Please enter both Employee ID and Email!',
+    confirmDeleteContact: 'Are you sure you want to remove employee {id} from the email directory?',
+    alertUploadError: 'Upload error: ',
+    alertUploadProcessError: 'Unable to process document',
+    alertDownloadError: 'Failed to download file!'
   },
   de: {
     appTitle: 'CorpAI Hub',
-    subTitle: 'KI-Assistent & Internes Wissenssystem',
-    loginTitle: 'System-Anmeldung',
-    userIdLabel: 'Mitarbeiter-ID (User ID)',
+    subTitle: 'Interner Arbeitsbereich & Wissensassistent',
+    loginTitle: 'Anmeldung',
+    userIdLabel: 'Mitarbeiter-ID',
     passwordLabel: 'Passwort',
     loginBtn: 'Anmelden',
-    ssoFooter: 'Sichere interne SSO-Authentifizierung',
+    ssoFooter: 'Interne Konto-Authentifizierung',
     newChat: 'Neuer Chat',
     database: 'Wissensdatenbank',
-    userMgmt: 'Benutzerverwaltung',
-    contacts: 'E-Mail-Kontakte',
-    adminContacts: 'E-Mail-Überwachung',
-    brandingSettings: 'Brand-Einstellungen',
-    meetings: 'Besprechungskalender',
-    tasks: 'Aufgaben-Dashboard',
-    chatHistory: 'Chat-Verlauf',
+    userMgmt: 'Benutzer & Rechte',
+    contacts: 'E-Mail-Verzeichnis',
+    adminContacts: 'Verzeichnis-Admin',
+    brandingSettings: 'Markeneinstellungen',
+    meetings: 'Besprechungen',
+    tasks: 'Aufgaben',
+    chatHistory: 'Letzte Chats',
     logout: 'Abmelden',
     uploadBtn: 'Dokument hochladen',
-    placeholder: 'Fragen Sie die interne KI (Eingabetaste)...',
-    securityFooter: 'Ende-zu-Ende-Datenverschlüsselung. Zero Data Retention Verpflichtung.',
-    airGapped: 'Lokaler Modus: Air-Gapped',
-    download: 'Originaldatei',
-    thinking: 'Datenverarbeitung...',
+    placeholder: 'Nachricht an internen Assistenten... (Enter zum Senden, Shift+Enter für Zeilenumbruch)',
+    securityFooter: 'Läuft lokal über Ollama (qwen2.5:3b) · Interne Daten bleiben im Unternehmensnetz.',
+    airGapped: 'Lokal · Ollama',
+    download: 'Herunterladen',
+    thinking: 'Interne Daten werden durchsucht...',
     page: 'Seite',
-    docTableTitle: 'Vektor-DB Wissensverwaltung',
-    userTableTitle: 'Benutzer-Zugriffssteuerungsliste',
-    searchPlaceholder: 'Dokumente suchen...',
-    colName: 'Dokumentenname',
-    colType: 'Format / Größe',
-    colTag: 'Kategorie-Tag',
-    colDate: 'Indiziertes Datum',
-    colAccess: 'Zugriffskontrolle',
-    colStatus: 'Vektor-Status',
+    docTableTitle: 'Interne Wissensdatenbank',
+    userTableTitle: 'Benutzer & Zugriffsrechte',
+    searchPlaceholder: 'Nach Dateiname oder Tag suchen...',
+    colName: 'Dokument',
+    colType: 'Format',
+    colTag: 'Kategorie',
+    colDate: 'Aktualisiert',
+    colAccess: 'KI-Zugriff',
+    colStatus: 'Vektor-Index',
     colAction: 'Aktionen',
-    statTotal: 'Gesamte Dokumente',
-    statIndexed: 'Vektorisiert',
-    statStorage: 'Vektor-Speicher',
+    statTotal: 'Dokumente gesamt',
+    statIndexed: 'Indiziert',
+    statStorage: 'Speicherverbrauch',
 
     // TASK DASHBOARD
-    taskTitle: 'Aufgaben-Verwaltungs-Dashboard',
-    btnNewTask: '+ Neue Aufgabe zuweisen',
-    statTotalTasks: 'Gesamte Aufgaben',
+    taskTitle: 'Aufgabenverwaltung',
+    btnNewTask: 'Neue Aufgabe',
+    statTotalTasks: 'Aufgaben gesamt',
     statInProgress: 'In Bearbeitung',
     statCompleted: 'Abgeschlossen',
     statTodo: 'Offen',
-    filterDept: 'Nach Abteilung filtern:',
+    filterDept: 'Abteilung:',
     allDepts: 'Alle',
-    taskAssignee: 'Zugewiesen an:',
-    taskTeam: 'Team:',
-    taskDeadline: 'Frist:',
-    modalTaskTitle: 'Neue Aufgabe zuweisen (Admin)',
+    taskAssignee: 'Zugewiesen an',
+    taskTeam: 'Abteilung',
+    taskDeadline: 'Frist',
+    modalTaskTitle: 'Neue Aufgabe zuweisen',
     taskNameInput: 'Aufgabenname',
     taskDescInput: 'Detaillierte Beschreibung',
     taskDeptInput: 'Abteilung',
@@ -330,12 +701,12 @@ const TRANSLATIONS = {
     btnConfirmTask: 'Aufgabe erstellen',
 
     // MEETINGS & CALENDAR
-    meetingTitle: 'Unternehmens-Besprechungskalender',
-    btnNewMeeting: 'Neues Treffen planen',
-    prevMonth: '◄ Vorheriger Monat',
+    meetingTitle: 'Besprechungskalender',
+    btnNewMeeting: 'Termin planen',
+    prevMonth: 'Vorheriger',
     today: 'Heute',
-    nextMonth: 'Nächster Monat ►',
-    mtgSavedCount: 'Gespeicherte Meetings',
+    nextMonth: 'Nächster',
+    mtgSavedCount: 'Termine',
     dayMon: 'Mo', dayTue: 'Di', dayWed: 'Mi', dayThu: 'Do', dayFri: 'Fr', daySat: 'Sa', daySun: 'So',
     modalMeetingTitle: 'Neues Treffen planen',
     mtgTitleInput: 'Titel des Treffens',
@@ -343,8 +714,127 @@ const TRANSLATIONS = {
     mtgLocationInput: 'Ort / Raum',
     mtgStartInput: 'Startzeit',
     mtgEndInput: 'Endzeit',
-    mtgLeadInput: 'Leiter',
+    mtgLeadInput: 'Leitung',
     mtgSecretaryInput: 'Schriftführer',
+    btnConfirmMeeting: 'Termin speichern',
+    trackingTitle: 'Anwesenheitsliste',
+    presentCount: 'Anwesend:',
+    absentCount: 'Abwesend:',
+    colAttendance: 'Anwesenheit',
+    colUserId: 'ID',
+    colFullName: 'Vollständiger Name',
+    colStatusPresent: 'Status',
+    colAbsentReason: 'Grund für Abwesenheit',
+    mtgSummaryTitle: 'Zusammenfassung & Beschlüsse',
+    btnExportWord: 'Protokoll exportieren (.docx)',
+    btnSaveAllTracking: 'Änderungen speichern',
+    btnSavingTracking: 'Speichern...',
+
+    // CONTACTS & EMAIL
+    contactsTitle: 'E-Mail-Verzeichnis',
+    adminContactsTitle: 'Verzeichnis-Verwaltung',
+    searchContactPlaceholder: 'Nach Name, E-Mail, ID oder Abteilung suchen...',
+    colEmail: 'E-Mail',
+    colDepartment: 'Abteilung',
+    colPosition: 'Position',
+
+    // COMMON & NAV
+    switchToLight: 'Zum hellen Modus wechseln',
+    switchToDark: 'Zum dunklen Modus wechseln',
+    openMenu: 'Menü öffnen',
+    closeMenu: 'Menü schließen',
+    sendMessage: 'Nachricht senden',
+    mobileNavLabel: 'Mobile Schnellnavigation',
+    adminSection: 'Verwaltung',
+    navChat: 'Chat',
+    navDocs: 'Dokumente',
+    navTasks: 'Aufgaben',
+    navMeetings: 'Termine',
+    navMenu: 'Menü',
+    save: 'Speichern',
+    add: 'Hinzufügen',
+    cancel: 'Abbrechen',
+    edit: 'Bearbeiten',
+    update: 'Aktualisieren',
+    delete: 'Löschen',
+    saving: 'Speichern...',
+    saveChanges: 'Änderungen speichern',
+
+    // LOGIN
+    loginUserIdPlaceholder: 'NV001 oder ADMIN01',
+    loginPasswordPlaceholder: 'Passwort eingeben',
+    loginMissingFields: 'Bitte Mitarbeiter-ID und Passwort eingeben!',
+    loginFailed: 'Anmeldung fehlgeschlagen!',
+    backendConnectError: 'Verbindung zum Backend-Server fehlgeschlagen!',
+
+    // CHAT
+    sampleChatTitle: 'Urlaubsrichtlinie anfragen',
+    chatGreetingPrefix: 'Hallo',
+    chatGreetingFallback: 'willkommen',
+    chatWelcomeSubtitle: 'Schnelle Suche in internen Dokumenten, Besprechungen, Aufgaben und im Mitarbeiterverzeichnis.',
+    quickPrompts: [
+      'Welche bevorstehenden Besprechungen habe ich?',
+      'Aktuell laufende Aufgaben anzeigen',
+      'Internes E-Mail-Verzeichnis der Mitarbeiter anzeigen',
+      'Hochgeladene interne Dokumente zusammenfassen'
+    ],
+    youLabel: 'Sie',
+    aiAssistantLabel: 'KI-Assistent',
+    viewOnly: 'Nur Ansicht',
+    chatConnectError: 'Fehler: Verbindung zum lokalen Ollama/FastAPI-Server nicht möglich.',
+
+    // DATABASE & UPLOAD MODAL
+    docsUnit: 'Dokumente',
+    storageTotalPrefix: 'Gesamt',
+    colDownloadPolicy: 'Download-Zugriff',
+    allStaff: 'Alle Mitarbeiter',
+    adminOnly: 'Nur Administratoren',
+    adminOnlyShort: 'Nur Admin',
+    downloadRoleBased: 'Nach Abteilung',
+    downloadRoleBasedAdmin: 'Nach Abteilung & Admin',
+    askOnlyTooltip: 'Nur KI-Abfrage, Download deaktiviert',
+    deleteDocTooltip: 'Dokument aus dem System entfernen',
+    unsavedChanges: 'ungespeicherte Änderungen',
+    uploadModalTitle: 'Dokument in Wissensdatenbank hochladen',
+    uploadSelectFileLabel: 'Datei auswählen (.pdf, .docx, .xlsx, .xls, .txt)',
+    chooseFileBtn: 'Datei wählen',
+    noFileChosen: 'Keine Datei ausgewählt',
+    uploadCategoryLabel: 'Kategorie-Tag',
+    uploadAccessLabel: 'KI-Zugriffsrechte',
+    uploadDownloadLabel: 'Download-Berechtigung',
+    uploadSubmitBtn: 'Hochladen & indizieren',
+    uploadSubmittingBtn: 'Verarbeiten & indizieren...',
+    categoryTags: {
+      'Nội bộ': 'Intern',
+      'Chính sách': 'Richtlinie',
+      'Quy trình': 'Prozess',
+      'Bảo mật': 'Sicherheit',
+      'Dự án': 'Projekt'
+    },
+
+    // TASKS EXTRA
+    priorities: {
+      'Gấp': 'Dringend',
+      'Urgent': 'Dringend',
+      'Cao': 'Hoch',
+      'High': 'Hoch',
+      'Trung bình': 'Mittel',
+      'Medium': 'Mittel',
+      'Thấp': 'Niedrig',
+      'Low': 'Niedrig'
+    },
+    statOnHold: 'Pausiert',
+    taskNamePlaceholder: 'z. B. Upgrade des Datenbankservers Q4',
+    taskDescPlaceholder: 'Anforderungen und erwartete Ergebnisse beschreiben...',
+    taskDeptAll: 'Unternehmensweit',
+    taskAssigneePlaceholder: 'Namen des Bearbeiters eingeben',
+
+    // MEETINGS EXTRA
+    mtgTitlePlaceholder: 'z. B. Q4-Projektbewertung KI',
+    mtgLocationPlaceholder: 'z. B. Konferenzraum A - 3. OG',
+    defaultMeetingLocation: 'Konferenzraum A - 3. OG',
+    mtgLeadPlaceholder: 'Besprechungsleiter eingeben',
+    mtgSecretaryPlaceholder: 'Schriftführer eingeben',
     mtgAttendeeRoleFilter: 'Nach Rolle filtern',
     mtgAllRoles: 'Alle Rollen',
     mtgUnassignedRole: 'Nicht zugewiesen',
@@ -353,43 +843,180 @@ const TRANSLATIONS = {
     mtgClearAttendees: 'Auswahl aufheben',
     mtgNoAttendees: 'Keine Mitarbeiter in dieser Rolle',
     mtgSelected: 'ausgewählt',
-    btnConfirmMeeting: 'Termin bestätigen',
-    trackingTitle: 'Anwesenheitsliste der Mitarbeiter',
-    presentCount: 'Anwesend:',
-    absentCount: 'Abwesend:',
-    colAttendance: 'Anwesenheit',
-    colUserId: 'Benutzer-ID',
-    colFullName: 'Vollständiger Name',
-    colStatusPresent: 'Status',
-    colAbsentReason: 'Grund für Abwesenheit',
-    mtgSummaryTitle: 'Zusammenfassung & Protokoll',
-    btnExportWord: 'Protokoll exportieren (.docx)',
-    btnSaveAllTracking: 'Alle Daten speichern',
-    btnSavingTracking: 'Speichern...',
-
-    // CONTACTS & EMAIL
-    contactsTitle: 'Internes E-Mail-Verzeichnis',
-    adminContactsTitle: 'System-E-Mail-Verwaltung',
-    searchContactPlaceholder: 'Suche nach Name, E-Mail, ID...',
-    colEmail: 'Offizielle E-Mail',
-    colDepartment: 'Abteilung',
-    colPosition: 'Position',
+    unassigned: 'Nicht zugewiesen',
+    statusPresent: 'Anwesend',
+    statusAbsent: 'Abwesend',
+    absentReasonPlaceholder: 'Grund eingeben...',
+    noReasonDefault: 'Kein Grund angegeben',
+    mtgSummaryPlaceholder: 'Wichtige Punkte und Beschlüsse festhalten...',
     deleteReadNotification: 'Gelesene Benachrichtigung löschen',
-    notificationDeleteError: 'Benachrichtigung konnte nicht gelöscht werden.'
+    notificationDeleteError: 'Benachrichtigung konnte nicht gelöscht werden.',
+    notificationsTitle: 'Benachrichtigungen',
+    notificationsUnread: 'ungelesen',
+    notificationsMarkAllRead: 'Alle als gelesen markieren',
+    notificationsClose: 'Benachrichtigungen schließen',
+    notificationsLoadError: 'Benachrichtigungen konnten nicht geladen werden.',
+    notificationsUpdateError: 'Benachrichtigungen konnten nicht aktualisiert werden.',
+    notificationsEmptyTitle: 'Alles ist auf dem neuesten Stand.',
+    notificationsEmptySubtitle: 'Neue Dateien, Termine und Aufgaben erscheinen hier.',
+    notIndexedLabel: 'Nicht indiziert',
+    notIndexedTooltip: 'Laden Sie diese Datei erneut hoch, um sie zu indizieren und Zugriffsrechte festzulegen.',
+    alertExportPdfError: 'PDF-Bericht konnte nicht exportiert werden!',
+    alertAdminOnlyScheduleMeeting: 'Nur Administratoren dürfen Besprechungen planen!',
+    updateLabel: 'Aktualisierung',
+
+    // CONTACTS & USERS EXTRA
+    editContactTitle: 'E-Mail-Kontakt bearbeiten',
+    addContactTitle: 'Neuen E-Mail-Kontakt hinzufügen',
+    fullNamePlaceholder: 'z. B. Max Mustermann',
+    positionPlaceholder: 'z. B. Senior Spezialist',
+    addEmailBtn: 'E-Mail hinzufügen',
+    foundEmailsText: '{count} E-Mails gefunden',
+    statTotalEmails: 'E-Mail-Konten gesamt',
+    companyEmailList: 'Unternehmensweites E-Mail-Verzeichnis',
+    localJsonStorage: 'Lokaler Speicher · JSON',
+    editUserTitle: 'Mitarbeiterdaten bearbeiten',
+    addUserTitle: 'Neues Benutzerkonto anlegen',
+    roleRbacLabel: 'Rolle (RBAC)',
+    statusActive: 'Aktiv',
+    statusInactive: 'Inaktiv',
+    toggleStatusTooltip: 'Status umschalten',
+
+    // BRANDING
+    brandingCompanyName: 'Unternehmensname',
+    brandingLogoUrl: 'Logo-URL',
+    brandingUploadFromDevice: 'Vom Gerät laden',
+    brandingEditCropBtn: 'Bearbeiten',
+    brandingEditCropTooltip: 'Logo zuschneiden, zoomen und drehen',
+    brandingWatermarkUrl: 'Hintergrund-Wasserzeichen-URL',
+    brandingWatermarkOpacity: 'Wasserzeichen-Deckkraft',
+    brandingWatermarkFit: 'Hintergrund-Anzeigemodus',
+    brandingFitCover: 'Ausfüllen (ideal für Hintergrundbilder)',
+    brandingFitContain: 'Zentriert einpassen (ideal für Logos)',
+    brandingSidebarColor: 'Farbe der linken Seitenleiste',
+    brandingRightSidebarColor: 'Farbe der rechten Schnellzugriffsleiste',
+    rightQuickAccessLabel: 'Schnellzugriffsleiste',
+    brandingPreviewSidebar: 'Logo-Vorschau in der Seitenleiste',
+    brandingAdjustCrop: 'Anpassen / Zuschneiden',
+    brandingPreviewWatermark: 'Vorschau Hintergrund-Wasserzeichen',
+    brandingNoWatermark: 'Kein Hintergrundbild festgelegt',
+    brandingSampleMessage: 'Beispielnachricht auf Hintergrund',
+    brandingSaveBtn: 'Markeneinstellungen speichern',
+
+    // ALERTS & CONFIRMS
+    alertBrandingSaved: 'Markeneinstellungen erfolgreich aktualisiert!',
+    alertSaveConfigError: 'Fehler beim Speichern der Einstellungen: ',
+    alertUploadBrandingError: 'Fehler beim Hochladen des Bildes: ',
+    alertAdminOnlyDeleteDoc: 'Nur Administratoren dürfen Dokumente aus der Datenbank entfernen!',
+    confirmDeleteDoc: "DOKUMENT LÖSCHEN BESTÄTIGEN:\n\nMöchten Sie '{file}' wirklich dauerhaft entfernen?\nOriginaldatei und alle Vektor-Chunks werden gelöscht.",
+    alertErrorPrefix: 'Fehler: ',
+    alertUserValidation: 'Bitte Mitarbeiter-ID und vollständigen Namen eingeben!',
+    alertCannotDeactivateAdmin: 'Das Haupt-Administratorkonto kann nicht deaktiviert werden!',
+    actionReactivate: 'REAKTIVIEREN',
+    actionDeactivate: 'DEAKTIVIEREN',
+    confirmToggleUserStatus: 'Möchten Sie das Konto {id} ({name}) wirklich {action}?',
+    alertStatusUpdateError: 'Fehler beim Aktualisieren des Status!',
+    alertAdminOnlyEdit: 'Nur Administratoren dürfen dies bearbeiten!',
+    alertDocMetaSaved: 'Alle Änderungen wurden erfolgreich gespeichert!',
+    alertDocMetaSaveError: 'Fehler beim Speichern der Änderungen!',
+    alertTrackingSaved: 'Anwesenheitsliste und Besprechungsprotokoll gespeichert!',
+    alertMeetingTitleRequired: 'Bitte geben Sie einen Titel für das Treffen ein!',
+    alertMeetingScheduled: 'Treffen erfolgreich geplant!',
+    alertExportWordError: 'Fehler beim Word-Export: ',
+    alertTaskAssigned: 'Neue Aufgabe erfolgreich zugewiesen!',
+    alertUpdateError: 'Aktualisierung fehlgeschlagen!',
+    confirmDeleteTask: 'Möchten Sie die Aufgabe {id} wirklich löschen?',
+    alertDeleteTaskError: 'Fehler beim Löschen der Aufgabe!',
+    alertContactValidation: 'Bitte Mitarbeiter-ID und E-Mail eingeben!',
+    confirmDeleteContact: 'Möchten Sie Mitarbeiter {id} wirklich aus dem E-Mail-Verzeichnis entfernen?',
+    alertUploadError: 'Upload-Fehler: ',
+    alertUploadProcessError: 'Dokument konnte nicht verarbeitet werden',
+    alertDownloadError: 'Fehler beim Herunterladen der Datei!'
   }
 };
 
 export default function InternalChatbotApp() {
-  const [lang, setLang] = useState('vi'); // 'vi' | 'en' | 'de'
+  const [lang, setLang] = useState(() => {
+    try {
+      const saved = localStorage.getItem('corpai_lang');
+      return saved && TRANSLATIONS[saved] ? saved : 'vi';
+    } catch {
+      return 'vi';
+    }
+  }); // 'vi' | 'en' | 'de'
+  const [darkMode, setDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem('corpai_theme') === 'dark';
+    } catch {
+      return false;
+    }
+  });
   const t = TRANSLATIONS[lang] || TRANSLATIONS.vi;
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('corpai_lang', lang);
+    } catch {
+      // ignore storage errors
+    }
+  }, [lang]);
+
+  const getCategoryTagLabel = (tag) => t.categoryTags?.[tag] || tag;
+  const getPriorityLabel = (priority) => t.priorities?.[priority] || priority;
+  const getChatDisplayTitle = (chat) => {
+    if (!chat) return t.newChat;
+    if (chat.isInitialSample && (!chat.messages || chat.messages.length === 0)) return t.sampleChatTitle;
+    if (chat.isDefaultNewChat && (!chat.messages || chat.messages.length === 0)) return t.newChat;
+    return chat.title || t.newChat;
+  };
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+    try {
+      localStorage.setItem('corpai_theme', darkMode ? 'dark' : 'light');
+    } catch {
+      // ignore storage errors
+    }
+  }, [darkMode]);
+
+  const toggleDarkMode = () => setDarkMode(prev => !prev);
+
+  const navigateToView = (nextView) => {
+    setView(nextView);
+    setSidebarOpen(false);
+    setIsNotificationSidebarOpen(false);
+  };
+
+  const renderThemeToggleButton = () => (
+    <button
+      type="button"
+      onClick={toggleDarkMode}
+      className="flex items-center justify-center gap-1 text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 p-2 sm:py-1.5 sm:px-2.5 rounded-lg transition-colors border border-slate-200 font-medium cursor-pointer"
+      title={darkMode ? t.switchToLight : t.switchToDark}
+      aria-label={darkMode ? t.switchToLight : t.switchToDark}
+    >
+      {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
+    </button>
+  );
+
+  const getSidebarNavBtnClass = (isActive) =>
+    `w-full flex items-center justify-between gap-2.5 py-2.5 px-3.5 rounded-xl border transition-colors duration-150 text-sm font-medium cursor-pointer text-left ${
+      isActive
+        ? 'bg-[#1456F0]/25 border-[#3370FF]/70 text-white shadow-md shadow-black/30'
+        : 'bg-white/[0.06] hover:bg-white/[0.11] border-white/[0.09] hover:border-white/[0.16] text-slate-200 hover:text-white shadow-sm shadow-black/20'
+    }`;
     // 1. Thêm State lưu cấu hình Logo, Hình nền mờ và Notifications
   const [branding, setBranding] = useState({
     logoUrl: '',
     bgWatermarkUrl: '',
     companyName: 'CorpAI Hub',
     leftSidebarColor: '#0f172a',
-    rightSidebarColor: '#ffffff'
+    rightSidebarColor: '#ffffff',
+    watermarkOpacity: 0.25,
+    watermarkFit: 'cover',
+    logoTransform: { x: 0, y: 0, zoom: 1, rotation: 0 }
   });
+  const [showLogoCropModal, setShowLogoCropModal] = useState(false);
 
   const [notifications, setNotifications] = useState([]);
   const [notificationError, setNotificationError] = useState('');
@@ -406,7 +1033,10 @@ export default function InternalChatbotApp() {
             bgWatermarkUrl: normalizeBrandingImageUrl(data.watermark_url || data.bg_watermark_url || ''),
             companyName: data.company_name || 'CorpAI Hub',
             leftSidebarColor: data.sidebar_left_color || data.left_sidebar_color || '#0f172a',
-            rightSidebarColor: data.sidebar_right_color || data.right_sidebar_color || '#ffffff'
+            rightSidebarColor: data.sidebar_right_color || data.right_sidebar_color || '#ffffff',
+            watermarkOpacity: typeof data.watermark_opacity === 'number' ? data.watermark_opacity : 0.25,
+            watermarkFit: data.watermark_fit === 'contain' ? 'contain' : 'cover',
+            logoTransform: data.logo_transform || { x: 0, y: 0, zoom: 1, rotation: 0 }
           });
         }
       })
@@ -423,7 +1053,10 @@ export default function InternalChatbotApp() {
           watermark_url: normalizeBrandingImageUrl(branding.bgWatermarkUrl),
           company_name: branding.companyName,
           sidebar_left_color: branding.leftSidebarColor,
-          sidebar_right_color: branding.rightSidebarColor
+          sidebar_right_color: branding.rightSidebarColor,
+          watermark_opacity: branding.watermarkOpacity,
+          watermark_fit: branding.watermarkFit,
+          logo_transform: branding.logoTransform
         })
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -434,12 +1067,15 @@ export default function InternalChatbotApp() {
           logoUrl: saved.settings.logo_url || '',
           bgWatermarkUrl: saved.settings.watermark_url || saved.settings.bg_watermark_url || '',
           leftSidebarColor: saved.settings.sidebar_left_color || saved.settings.left_sidebar_color || prev.leftSidebarColor,
-          rightSidebarColor: saved.settings.sidebar_right_color || saved.settings.right_sidebar_color || prev.rightSidebarColor
+          rightSidebarColor: saved.settings.sidebar_right_color || saved.settings.right_sidebar_color || prev.rightSidebarColor,
+          watermarkOpacity: typeof saved.settings.watermark_opacity === 'number' ? saved.settings.watermark_opacity : prev.watermarkOpacity,
+          watermarkFit: saved.settings.watermark_fit === 'contain' ? 'contain' : 'cover',
+          logoTransform: saved.settings.logo_transform || prev.logoTransform
         }));
       }
-      alert('Đã cập nhật nhận diện thương hiệu thành công!');
+      alert(t.alertBrandingSaved);
     } catch (err) {
-      alert('Lỗi khi lưu cấu hình: ' + err.message);
+      alert(t.alertSaveConfigError + err.message);
     }
   };
 
@@ -461,13 +1097,51 @@ export default function InternalChatbotApp() {
       const assetUrl = normalizeBrandingImageUrl(data.url || '');
       setBranding(prev => ({
         ...prev,
-        [field]: assetUrl
+        [field]: assetUrl,
+        ...(field === 'logoUrl' ? { logoTransform: { x: 0, y: 0, zoom: 1, rotation: 0 } } : {})
       }));
     } catch (err) {
-      alert('Lỗi khi tải hình branding: ' + err.message);
+      alert(t.alertUploadBrandingError + err.message);
     } finally {
       event.target.value = '';
     }
+  };
+
+  const handleApplyCroppedLogo = async (blob) => {
+    const formData = new FormData();
+    formData.append('file', blob, 'cropped_logo.png');
+
+    const response = await apiFetch(`${API_BASE_URL}/api/admin/upload-branding-asset`, {
+      method: 'POST',
+      body: formData
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    const data = await response.json();
+    const croppedUrl = normalizeBrandingImageUrl(data.url || '');
+    setBranding(prev => ({
+      ...prev,
+      logoUrl: croppedUrl,
+      logoTransform: { x: 0, y: 0, zoom: 1, rotation: 0 }
+    }));
+    setShowLogoCropModal(false);
+  };
+
+  const handleApplyLogoTransformFallback = (transform) => {
+    setBranding(prev => ({
+      ...prev,
+      logoTransform: transform
+    }));
+    setShowLogoCropModal(false);
+  };
+
+  const getLogoImageStyle = () => {
+    const tf = branding.logoTransform || { x: 0, y: 0, zoom: 1, rotation: 0 };
+    if (!tf.x && !tf.y && tf.zoom === 1 && !tf.rotation) return undefined;
+    return {
+      transform: `translate(${tf.x}%, ${tf.y}%) rotate(${tf.rotation}deg) scale(${tf.zoom})`,
+      transformOrigin: 'center center',
+    };
   };
    
 
@@ -487,7 +1161,7 @@ export default function InternalChatbotApp() {
 
   const [currentRole, setCurrentRole] = useState('hr');
   const [view, setView] = useState('chat'); // 'chat' | 'database' | 'users' | 'contacts' | 'admin-contacts' | 'meetings' | 'tasks'
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isUploading, setIsUploading] = useState(false);
 
@@ -527,10 +1201,10 @@ export default function InternalChatbotApp() {
     date: todayDateStr,
     start_time: '09:00',
     end_time: '10:30',
-    location: 'Phòng Họp A - Tầng 3',
-    lead: 'Quản trị viên Hệ thống',
+    location: '',
+    lead: '',
     secretary: 'NV001',
-    secretary_name: 'Nguyễn Văn A',
+    secretary_name: '',
     attendees: []
   });
 
@@ -543,7 +1217,7 @@ export default function InternalChatbotApp() {
     description: '',
     department: 'it',
     assignee_id: 'NV002',
-    assignee_name: 'Trần Thị B',
+    assignee_name: '',
     priority: 'Trung bình',
     deadline: '2026-10-25'
   });
@@ -558,7 +1232,8 @@ export default function InternalChatbotApp() {
   const [chats, setChats] = useState([
     {
       id: 'chat-1',
-      title: lang === 'vi' ? 'Hỏi về ngày nghỉ phép' : 'Leave Policy Inquiry',
+      title: '',
+      isInitialSample: true,
       messages: []
     }
   ]);
@@ -585,7 +1260,7 @@ export default function InternalChatbotApp() {
     setNotifications([]);
     setNotificationError('');
     setIsNotificationSidebarOpen(false);
-    setChats([{ id: 'chat-1', title: 'Hỏi về ngày nghỉ phép', messages: [] }]);
+    setChats([{ id: 'chat-1', title: '', isInitialSample: true, messages: [] }]);
     setActiveChatId('chat-1');
     setSelectedMeeting(null);
     setShowMeetingModal(false);
@@ -670,7 +1345,7 @@ export default function InternalChatbotApp() {
     setLoginError('');
 
     if (!loginUserId.trim() || !loginPassword.trim()) {
-      setLoginError(lang === 'vi' ? 'Vui lòng nhập đầy đủ Mã nhân viên và Mật khẩu!' : 'Please enter Employee ID and Password!');
+      setLoginError(t.loginMissingFields);
       return;
     }
 
@@ -693,10 +1368,10 @@ export default function InternalChatbotApp() {
         localStorage.setItem('corpai_user', JSON.stringify(data.user));
         setLoginPassword('');
       } else {
-        setLoginError(data.detail || 'Login failed!');
+        setLoginError(data.detail || t.loginFailed);
       }
     } catch (error) {
-      setLoginError(lang === 'vi' ? 'Không thể kết nối tới Máy chủ Backend!' : 'Cannot connect to Backend Server!');
+      setLoginError(t.backendConnectError);
     }
   };
 
@@ -731,7 +1406,7 @@ export default function InternalChatbotApp() {
         const data = await response.json();
         setDocuments(data.documents || []);
         if (data.storage_info) {
-          setStorageInfo(data.storage_info); // Cập nhật dung lượng thực từ server
+          setStorageInfo(data.storage_info);
         }
       }
     } catch (error) {
@@ -785,7 +1460,7 @@ export default function InternalChatbotApp() {
       setNotificationError('');
     } catch (error) {
       console.error('Unable to fetch notifications:', error);
-      setNotificationError(lang === 'vi' ? 'Không thể tải thông báo.' : 'Unable to load notifications.');
+      setNotificationError(t.notificationsLoadError);
     }
   };
 
@@ -823,11 +1498,6 @@ export default function InternalChatbotApp() {
 
   const unreadNotificationCount = notifications.filter(item => !item.is_read).length;
   const unreadCountFor = type => notifications.filter(item => item.type === type && !item.is_read).length;
-  const renderNotificationBadge = (count, position = 'absolute -top-1 -right-1') => count > 0 && (
-    <span className={`${position} min-w-5 h-5 px-1 bg-red-500 text-white text-[10px] font-bold rounded-full border-2 border-white flex items-center justify-center`}>
-      {count > 99 ? '99+' : count}
-    </span>
-  );
 
   const handleNotificationClick = async (notification) => {
     try {
@@ -859,6 +1529,29 @@ export default function InternalChatbotApp() {
       console.error('Unable to delete notification:', error);
       setNotificationError(t.notificationDeleteError);
     }
+  };
+
+  const getNotificationIcon = (type) => {
+    if (type === 'meeting') return <CalendarIcon className="w-4 h-4" />;
+    if (type === 'task') return <CheckSquare className="w-4 h-4" />;
+    if (type === 'employee') return <User className="w-4 h-4" />;
+    return <Database className="w-4 h-4" />;
+  };
+
+  const getNotificationTypeLabel = (type) => {
+    const labels = {
+      vi: { document: 'Tài liệu', meeting: 'Lịch họp', task: 'Công việc', employee: 'Nhân viên' },
+      en: { document: 'Document', meeting: 'Meeting', task: 'Task', employee: 'Employee' },
+      de: { document: 'Dokument', meeting: 'Besprechung', task: 'Aufgabe', employee: 'Mitarbeiter' }
+    };
+    return (labels[lang] || labels.vi)[type] || t.updateLabel;
+  };
+
+  const formatNotificationTime = (value) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    const locale = lang === 'vi' ? 'vi-VN' : lang === 'de' ? 'de-DE' : 'en-US';
+    return date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
   };
 
   useEffect(() => {
@@ -895,11 +1588,11 @@ export default function InternalChatbotApp() {
   // HÀM XÓA / GỠ TÀI LIỆU KHỎI HỆ THỐNG
   const handleDeleteDoc = async (fileName) => {
     if (currentRole !== 'admin') {
-      alert("⚠️ Chỉ Admin mới có quyền gỡ tài liệu khỏi CSDL!");
+      alert(t.alertAdminOnlyDeleteDoc);
       return;
     }
 
-    if (!window.confirm(`XÁC NHẬN GỠ TÀI LIỆU:\n\nBạn có chắc chắn muốn gỡ vĩnh viễn tài liệu '${fileName}'?\nThao tác này sẽ xóa File gốc và toàn bộ Vector Chunks.`)) {
+    if (!window.confirm(t.confirmDeleteDoc.replace('{file}', fileName))) {
       return;
     }
 
@@ -915,10 +1608,10 @@ export default function InternalChatbotApp() {
         fetchDocuments();
         fetchNotifications();
       } else {
-        alert(`x Lỗi: ${data.detail}`);
+        alert(`x ${t.alertErrorPrefix}${data.detail}`);
       }
     } catch (error) {
-      alert("x Lỗi kết nối tới máy chủ Backend!");
+      alert(`x ${t.backendConnectError}`);
     }
   };
 
@@ -926,7 +1619,7 @@ export default function InternalChatbotApp() {
   const handleSaveUser = async (e) => {
     e.preventDefault();
     if (!selectedUser.user_id || !selectedUser.name) {
-      alert("Vui lòng điền đầy đủ Mã nhân viên và Họ tên!");
+      alert(t.alertUserValidation);
       return;
     }
 
@@ -952,23 +1645,28 @@ export default function InternalChatbotApp() {
         fetchUserList();
         fetchNotifications();
       } else {
-        alert(`x Lỗi: ${data.detail}`);
+        alert(`x ${t.alertErrorPrefix}${data.detail}`);
       }
     } catch (error) {
-      alert("x Lỗi kết nối máy chủ Backend!");
+      alert(`x ${t.backendConnectError}`);
     }
   };
 
   const handleToggleUserStatus = async (user) => {
     if (user.user_id === 'ADMIN01') {
-      alert("Không thể vô hiệu hóa tài khoản Admin tối cao!");
+      alert(t.alertCannotDeactivateAdmin);
       return;
     }
 
     const newStatus = !user.is_active;
-    const statusText = newStatus ? "KÍCH HOẠT LẠI" : "DỪNG HOẠT ĐỘNG";
+    const statusText = newStatus ? t.actionReactivate : t.actionDeactivate;
 
-    if (!window.confirm(`Bạn có chắc muốn ${statusText} tài khoản ${user.user_id} (${user.name})?`)) return;
+    if (!window.confirm(
+      t.confirmToggleUserStatus
+        .replace('{action}', statusText)
+        .replace('{id}', user.user_id)
+        .replace('{name}', user.name)
+    )) return;
 
     try {
       const response = await apiFetch(`${API_BASE_URL}/api/admin/manage-user`, {
@@ -986,17 +1684,17 @@ export default function InternalChatbotApp() {
         fetchUserList();
         fetchNotifications();
       } else {
-        alert("x Lỗi khi cập nhật trạng thái!");
+        alert(`x ${t.alertStatusUpdateError}`);
       }
     } catch (error) {
-      alert("Lỗi kết nối máy chủ!");
+      alert(t.backendConnectError);
     }
   };
 
   // HÀM METADATA TÀI LIỆU
   const handleStageDocChange = (fileName, currentTag, currentAccess, currentAllowDownload, field, newValue) => {
     if (currentRole !== 'admin') {
-      alert("Chỉ Admin mới có quyền chỉnh sửa!");
+      alert(t.alertAdminOnlyEdit);
       return;
     }
 
@@ -1041,12 +1739,12 @@ export default function InternalChatbotApp() {
       }
 
       setPendingDocChanges({});
-      alert("✓ Đã lưu toàn bộ thay đổi vào CSDL thành công!");
+      alert(`✓ ${t.alertDocMetaSaved}`);
       fetchDocuments();
       fetchNotifications();
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      alert(`x Lỗi khi lưu thay đổi: ${message}`);
+      alert(`x ${t.alertDocMetaSaveError} ${message}`);
     } finally {
       setIsSavingDocs(false);
     }
@@ -1108,7 +1806,7 @@ export default function InternalChatbotApp() {
         return {
           ...att,
           status: isCurrentlyPresent ? 'absent' : 'present',
-          reason: isCurrentlyPresent ? att.reason || (lang === 'vi' ? 'Chưa nhập lý do' : 'No reason') : ''
+          reason: isCurrentlyPresent ? att.reason || t.noReasonDefault : ''
         };
       }
       return att;
@@ -1155,7 +1853,7 @@ export default function InternalChatbotApp() {
 
   const downloadApiPdf = async (url, fileName) => {
     const response = await apiFetch(url);
-    if (!response.ok) throw new Error("Không thể xuất báo cáo PDF!");
+    if (!response.ok) throw new Error(t.alertExportPdfError);
     const blob = await response.blob();
     const objectUrl = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -1210,15 +1908,15 @@ export default function InternalChatbotApp() {
 
       const data = await response.json();
       if (response.ok) {
-        alert("✓ " + (lang === 'vi' ? "Đã lưu tất cả thông tin điểm danh & tóm tắt cuộc họp!" : "Saved all attendance and summary details!"));
+        alert(`✓ ${t.alertTrackingSaved}`);
         setShowMeetingModal(false);
         fetchMeetings();
         fetchNotifications();
       } else {
-        alert(`x Lỗi: ${data.detail}`);
+        alert(`x ${t.alertErrorPrefix}${data.detail}`);
       }
     } catch (error) {
-      alert("Lỗi kết nối máy chủ!");
+      alert(t.backendConnectError);
     } finally {
       setIsSavingAllTracking(false);
     }
@@ -1227,11 +1925,11 @@ export default function InternalChatbotApp() {
   const handleCreateMeetingSubmit = async (e) => {
     e.preventDefault();
     if (!newMeetingForm.title.trim()) {
-      alert("Vui lòng nhập tiêu đề cuộc họp!");
+      alert(t.alertMeetingTitleRequired);
       return;
     }
     if (currentRole !== 'admin') {
-      alert("Chỉ Admin mới có quyền lên lịch cuộc họp!");
+      alert(t.alertAdminOnlyScheduleMeeting);
       return;
     }
 
@@ -1240,13 +1938,16 @@ export default function InternalChatbotApp() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...newMeetingForm
+          ...newMeetingForm,
+          location: newMeetingForm.location.trim() || t.defaultMeetingLocation,
+          lead: newMeetingForm.lead.trim() || userInfo?.name || t.unassigned,
+          secretary_name: newMeetingForm.secretary_name.trim() || userInfo?.name || ''
         })
       });
 
       const data = await response.json();
       if (response.ok) {
-        alert("✓ " + (lang === 'vi' ? "Đã lên lịch cuộc họp thành công!" : "Meeting scheduled successfully!"));
+        alert(`✓ ${t.alertMeetingScheduled}`);
         setShowCreateMeetingModal(false);
         const resetToday = new Date();
         const resetTodayStr = `${resetToday.getFullYear()}-${String(resetToday.getMonth() + 1).padStart(2, '0')}-${String(resetToday.getDate()).padStart(2, '0')}`;
@@ -1255,26 +1956,26 @@ export default function InternalChatbotApp() {
           date: resetTodayStr,
           start_time: '09:00',
           end_time: '10:30',
-          location: 'Phòng Họp A - Tầng 3',
-          lead: 'Quản trị viên Hệ thống',
+          location: '',
+          lead: '',
           secretary: 'NV001',
-          secretary_name: 'Nguyễn Văn A',
+          secretary_name: '',
           attendees: []
         });
         fetchMeetings();
         fetchNotifications();
       } else {
-        alert(`x Lỗi: ${data.detail}`);
+        alert(`x ${t.alertErrorPrefix}${data.detail}`);
       }
     } catch (error) {
-      alert("Lỗi kết nối máy chủ!");
+      alert(t.backendConnectError);
     }
   };
 
   const handleExportMeetingWord = async (meetingId) => {
     try {
       const response = await apiFetch(`${API_BASE_URL}/api/meetings/${meetingId}/export-word`);
-      if (!response.ok) throw new Error("Lỗi khi xuất file Word!");
+      if (!response.ok) throw new Error(t.alertExportWordError);
 
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
@@ -1285,7 +1986,7 @@ export default function InternalChatbotApp() {
       a.click();
       a.remove();
     } catch (error) {
-      alert(`x Lỗi xuất file Word: ${error.message}`);
+      alert(`x ${t.alertExportWordError}${error.message}`);
     }
   };
 
@@ -1297,18 +1998,19 @@ export default function InternalChatbotApp() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...newTaskForm
+          ...newTaskForm,
+          assignee_name: newTaskForm.assignee_name.trim() || t.allStaff
         })
       });
       if (response.ok) {
-        alert("✓ " + (lang === 'vi' ? "Đã phân công công việc mới thành công!" : "New task assigned successfully!"));
+        alert(`✓ ${t.alertTaskAssigned}`);
         setShowCreateTaskModal(false);
-        setNewTaskForm({ title: '', description: '', department: 'it', assignee_id: 'NV002', assignee_name: 'Trần Thị B', priority: 'Trung bình', deadline: '2026-10-25' });
+        setNewTaskForm({ title: '', description: '', department: 'it', assignee_id: 'NV002', assignee_name: '', priority: 'Trung bình', deadline: '2026-10-25' });
         fetchTasks();
         fetchNotifications();
       }
     } catch (e) {
-      alert("Lỗi kết nối máy chủ!");
+      alert(t.backendConnectError);
     }
   };
 
@@ -1326,12 +2028,12 @@ export default function InternalChatbotApp() {
         fetchTasks();
       }
     } catch (e) {
-      alert("Lỗi cập nhật!");
+      alert(t.alertUpdateError);
     }
   };
 
   const handleDeleteTask = async (taskId) => {
-    if (!window.confirm(`Bạn có chắc muốn xóa công việc ${taskId}?`)) return;
+    if (!window.confirm(t.confirmDeleteTask.replace('{id}', taskId))) return;
     try {
       const response = await apiFetch(`${API_BASE_URL}/api/tasks/${taskId}`, {
         method: 'DELETE'
@@ -1340,7 +2042,7 @@ export default function InternalChatbotApp() {
         fetchTasks();
       }
     } catch (e) {
-      alert("Lỗi xóa công việc!");
+      alert(t.alertDeleteTaskError);
     }
   };
 
@@ -1348,7 +2050,7 @@ export default function InternalChatbotApp() {
   const handleSaveContact = async (e) => {
     e.preventDefault();
     if (!selectedContact.user_id || !selectedContact.email) {
-      alert("Vui lòng điền đầy đủ Mã nhân viên và Email!");
+      alert(t.alertContactValidation);
       return;
     }
 
@@ -1368,15 +2070,15 @@ export default function InternalChatbotApp() {
         setIsEditingContact(false);
         fetchContacts();
       } else {
-        alert(`x Lỗi: ${data.detail}`);
+        alert(`x ${t.alertErrorPrefix}${data.detail}`);
       }
     } catch (error) {
-      alert("Không thể kết nối máy chủ!");
+      alert(t.backendConnectError);
     }
   };
 
   const handleDeleteContact = async (userId) => {
-    if (!window.confirm(`Bạn có chắc chắn muốn xóa nhân viên ${userId} khỏi danh bạ email không?`)) return;
+    if (!window.confirm(t.confirmDeleteContact.replace('{id}', userId))) return;
 
     try {
       const response = await apiFetch(`${API_BASE_URL}/api/contacts/${userId}`, {
@@ -1388,10 +2090,10 @@ export default function InternalChatbotApp() {
         alert(`✓ ${data.message}`);
         fetchContacts();
       } else {
-        alert(`x Lỗi: ${data.detail}`);
+        alert(`x ${t.alertErrorPrefix}${data.detail}`);
       }
     } catch (error) {
-      alert("Lỗi kết nối máy chủ!");
+      alert(t.backendConnectError);
     }
   };
 
@@ -1421,10 +2123,10 @@ export default function InternalChatbotApp() {
         fetchDocuments();
         fetchNotifications();
       } else {
-        alert(`x Lỗi upload: ${data.detail || 'Không thể xử lý tài liệu'}`);
+        alert(`x ${t.alertUploadError}${data.detail || t.alertUploadProcessError}`);
       }
     } catch (error) {
-      alert(`x Không thể kết nối tới server Backend! ${error.message}`);
+      alert(`x ${t.backendConnectError} ${error.message}`);
     } finally {
       setIsUploading(false);
     }
@@ -1435,7 +2137,7 @@ export default function InternalChatbotApp() {
       const response = await apiFetch(`${API_BASE_URL}/api/download/${fileName}`);
       if (!response.ok) {
         const errData = await response.json();
-        throw new Error(errData.detail || "Lỗi tải file!");
+        throw new Error(errData.detail || t.alertDownloadError);
       }
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
@@ -1451,11 +2153,12 @@ export default function InternalChatbotApp() {
   };
 
   // HÀM CHAT RAG
-  const handleSendMessage = async (e) => {
+  const handleSendMessage = async (e, overrideText = null) => {
     e?.preventDefault();
-    if (!inputValue.trim() || isTyping) return;
+    const rawText = typeof overrideText === 'string' ? overrideText : inputValue;
+    if (!rawText.trim() || isTyping) return;
 
-    const userMessage = inputValue.trim();
+    const userMessage = rawText.trim();
     setInputValue('');
     setIsTyping(true);
 
@@ -1486,7 +2189,7 @@ export default function InternalChatbotApp() {
     } catch (error) {
       updateActiveChat([...updatedMessages, { 
         role: 'model', 
-        content: lang === 'vi' ? 'Lỗi: Không thể kết nối với máy chủ Ollama/FastAPI nội bộ.' : 'Error: Cannot connect to local Ollama/FastAPI server.'
+        content: t.chatConnectError
       }]);
     } finally {
       setIsTyping(false);
@@ -1497,17 +2200,22 @@ export default function InternalChatbotApp() {
     setChats(prevChats => prevChats.map(chat => {
       if (chat.id === activeChatId) {
         let title = chat.title;
-        if (newMessages.length === 1 && !title.includes('Hỏi')) {
-            title = newMessages[0].content.substring(0, 25) + '...';
+        let isDefaultNewChat = chat.isDefaultNewChat;
+        let isInitialSample = chat.isInitialSample;
+        if (newMessages.length === 1 && (isDefaultNewChat || isInitialSample || !title)) {
+          const text = newMessages[0].content || '';
+          title = text.length > 28 ? `${text.substring(0, 28)}...` : text;
+          isDefaultNewChat = false;
+          isInitialSample = false;
         }
-        return { ...chat, messages: newMessages, title };
+        return { ...chat, messages: newMessages, title, isDefaultNewChat, isInitialSample };
       }
       return chat;
     }));
   };
 
   const handleCreateNewChat = () => {
-    const newChat = { id: `chat-${Date.now()}`, title: t.newChat, messages: [] };
+    const newChat = { id: `chat-${Date.now()}`, title: '', isDefaultNewChat: true, messages: [] };
     setChats([newChat, ...chats]);
     setActiveChatId(newChat.id);
     setView('chat');
@@ -1520,75 +2228,90 @@ export default function InternalChatbotApp() {
                           (doc.tag && doc.tag.toLowerCase().includes(searchQuery.toLowerCase()));
     return hasRoleAccess && matchesSearch;
   });
-  const indexedPercentage = visibleDocuments.length
-    ? Math.round((visibleDocuments.filter(doc => doc.indexed).length / visibleDocuments.length) * 100)
-    : 0;
 
   // MÀN HÌNH ĐĂNG NHẬP
   if (!isLoggedIn) {
     return (
-      <div className="min-h-screen w-full bg-slate-900 flex items-center justify-center p-4 font-sans">
-        <div className="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden border border-slate-100">
-          <div className="bg-indigo-600 p-8 text-center text-white relative">
-            <button 
-              onClick={toggleLanguage} 
-              className="absolute top-4 right-4 text-xs bg-white/20 hover:bg-white/30 text-white font-bold py-1 px-2.5 rounded-lg backdrop-blur-sm transition-all uppercase"
-            >
-              🌐 {lang}
-            </button>
-
-            <div className="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mx-auto mb-3 backdrop-blur-sm">
-              <Bot className="w-10 h-10 text-white" />
+      <div className="min-h-screen w-full bg-[#F5F6F7] flex items-center justify-center p-4 font-sans">
+        <div className="bg-white w-full max-w-md rounded-2xl shadow-lg overflow-hidden border border-slate-200">
+          <div className="bg-[#1456F0] p-6 sm:p-8 text-center text-white relative">
+            <div className="absolute top-4 right-4 flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={toggleDarkMode}
+                className="text-xs bg-white/15 hover:bg-white/25 text-white p-1.5 rounded-lg transition-colors cursor-pointer"
+                title={darkMode ? t.switchToLight : t.switchToDark}
+              >
+                {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-200" /> : <Moon className="w-3.5 h-3.5" />}
+              </button>
+              <button 
+                type="button"
+                onClick={toggleLanguage} 
+                className="inline-flex items-center gap-1 text-xs bg-white/15 hover:bg-white/25 text-white font-semibold py-1.5 px-2.5 rounded-lg transition-colors uppercase cursor-pointer"
+              >
+                <Globe className="w-3.5 h-3.5" />
+                <span>{lang}</span>
+              </button>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight">{t.appTitle}</h1>
-            <p className="text-indigo-200 text-xs mt-1 font-medium">{t.subTitle}</p>
+
+            {branding.logoUrl ? (
+              <div className="w-14 h-14 rounded-full overflow-hidden bg-white logo-surface-white mx-auto mb-3 ring-2 ring-white/25">
+                <img src={branding.logoUrl} alt="Logo" style={getLogoImageStyle()} className="w-full h-full object-cover object-center block" />
+              </div>
+            ) : (
+              <Bot className="w-9 h-9 text-white mx-auto mb-3" />
+            )}
+            <h1 className="text-xl font-bold tracking-tight">{branding.companyName || t.appTitle}</h1>
+            <p className="text-blue-100 text-xs mt-1">{t.subTitle}</p>
           </div>
 
-          <form onSubmit={handleLoginSubmit} className="p-8 space-y-5">
+          <form onSubmit={handleLoginSubmit} className="p-6 sm:p-8 space-y-4">
             {loginError && (
-              <div className="bg-rose-50 border border-rose-200 text-rose-600 text-xs p-3 rounded-lg flex items-center gap-2">
+              <div role="alert" className="bg-rose-50 border border-rose-200 text-rose-700 text-xs p-3 rounded-lg flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
                 <span>{loginError}</span>
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">{t.userIdLabel}</label>
+              <label htmlFor="login-userid" className="block text-xs font-medium text-slate-700 mb-1.5">{t.userIdLabel}</label>
               <div className="relative">
-                <User className="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
+                  id="login-userid"
                   type="text"
                   value={loginUserId}
                   onChange={(e) => setLoginUserId(e.target.value)}
-                  placeholder="Ví dụ: NV001 hoặc ADMIN01"
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-mono font-medium"
+                  placeholder={t.loginUserIdPlaceholder}
+                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25 focus:border-[#1456F0] transition-colors font-mono"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">{t.passwordLabel}</label>
+              <label htmlFor="login-password" className="block text-xs font-medium text-slate-700 mb-1.5">{t.passwordLabel}</label>
               <div className="relative">
-                <Lock className="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
+                  id="login-password"
                   type="password"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-medium"
+                  placeholder={t.loginPasswordPlaceholder}
+                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25 focus:border-[#1456F0] transition-colors"
                 />
               </div>
             </div>
 
             <button
               type="submit"
-              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-4 rounded-xl transition-all shadow-md hover:shadow-indigo-500/20 text-sm mt-2 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full bg-[#1456F0] hover:bg-[#0F46C8] text-white font-semibold py-2.5 px-4 rounded-xl transition-colors text-sm mt-2 flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>{t.loginBtn}</span>
             </button>
 
-            <div className="text-center text-xs text-slate-400 pt-2 flex items-center justify-center gap-1">
-              <Shield className="w-3.5 h-3.5 text-emerald-500" />
+            <div className="text-center text-xs text-slate-500 pt-2 flex items-center justify-center gap-1.5">
+              <Shield className="w-3.5 h-3.5 text-slate-400" />
               <span>{t.ssoFooter}</span>
             </div>
           </form>
@@ -1600,285 +2323,440 @@ export default function InternalChatbotApp() {
   // GIAO DIỆN CHÍNH
   const renderSidebar = () => (
     <div
-      className={`fixed inset-y-0 left-0 z-50 w-72 text-slate-300 transform transition-transform duration-300 ease-in-out flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:relative md:translate-x-0`}
+      className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] text-slate-300 transform transition-transform duration-300 ease-in-out flex flex-col shadow-2xl md:shadow-none border-r border-white/10 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:relative md:translate-x-0`}
       style={{ backgroundColor: branding.leftSidebarColor }}
     >
-      <div className="p-4 border-b border-slate-700/50 flex justify-between items-center">
-        <div className="flex items-center gap-2 min-w-0 text-white font-semibold text-lg">
+      <div className="h-14 px-4 border-b border-white/10 flex justify-between items-center shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0 text-white font-semibold text-base">
           {branding.logoUrl ? (
-            <div className="w-10 h-10 shrink-0 bg-white rounded-lg p-1 overflow-hidden">
-              <img src={branding.logoUrl} alt="Logo doanh nghiệp" className="w-full h-full object-contain" />
+            <div className="w-9 h-9 shrink-0 rounded-full overflow-hidden bg-white logo-surface-white ring-2 ring-white/15">
+              <img src={branding.logoUrl} alt={branding.companyName || t.appTitle} style={getLogoImageStyle()} className="w-full h-full object-cover object-center block" />
             </div>
           ) : (
-            <Bot className="w-6 h-6 shrink-0 text-indigo-400" />
+            <div className="w-9 h-9 shrink-0 rounded-lg bg-[#1456F0] flex items-center justify-center">
+              <Bot className="w-5 h-5 text-white" />
+            </div>
           )}
           <span className="truncate">{branding.companyName || t.appTitle}</span>
         </div>
-        <button onClick={() => setSidebarOpen(false)} className="md:hidden p-1 hover:text-white">
+        <button type="button" onClick={() => setSidebarOpen(false)} className="md:hidden p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer" aria-label={t.closeMenu}>
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      <div className="p-4 space-y-2">
-        <button onClick={handleCreateNewChat} className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 px-4 rounded-lg transition-colors font-medium shadow-sm cursor-pointer">
-          <Plus className="w-5 h-5" /> {t.newChat}
+      <div className="p-3.5 space-y-2 overflow-y-auto">
+        <button
+          type="button"
+          onClick={() => { handleCreateNewChat(); setSidebarOpen(false); }}
+          className="w-full flex items-center justify-center gap-2 bg-[#1456F0] hover:bg-[#0F46C8] text-white py-2.5 px-4 rounded-xl border border-[#3370FF]/40 transition-colors text-sm font-semibold shadow-sm cursor-pointer"
+        >
+          <Plus className="w-4 h-4" /> {t.newChat}
         </button>
 
-        <button onClick={() => setView('database')} className={`w-full flex items-center gap-3 py-2.5 px-4 rounded-lg transition-colors font-medium cursor-pointer ${view === 'database' ? 'bg-slate-800 text-white' : 'hover:bg-slate-800/50'}`}>
-          <Database className="w-5 h-5 text-emerald-400" /> {t.database}
-        </button>
+        <div className="pt-1 space-y-1.5">
+          <button type="button" onClick={() => navigateToView('database')} className={getSidebarNavBtnClass(view === 'database')}>
+            <span className="flex items-center gap-3 min-w-0">
+              <Database className={`w-4 h-4 shrink-0 ${view === 'database' ? 'text-white' : 'text-slate-300/80'}`} />
+              <span className="truncate">{t.database}</span>
+            </span>
+            {unreadCountFor('document') > 0 && (
+              <span className="text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded-md bg-rose-500/90 text-white leading-none shrink-0">
+                {unreadCountFor('document') > 99 ? '99+' : unreadCountFor('document')}
+              </span>
+            )}
+          </button>
 
-        <button onClick={() => setView('tasks')} className={`w-full flex items-center gap-3 py-2.5 px-4 rounded-lg transition-colors font-medium cursor-pointer ${view === 'tasks' ? 'bg-slate-800 text-white' : 'hover:bg-slate-800/50'}`}>
-          <CheckSquare className="w-5 h-5 text-blue-400" /> {t.tasks}
-        </button>
+          <button type="button" onClick={() => navigateToView('tasks')} className={getSidebarNavBtnClass(view === 'tasks')}>
+            <span className="flex items-center gap-3 min-w-0">
+              <CheckSquare className={`w-4 h-4 shrink-0 ${view === 'tasks' ? 'text-white' : 'text-slate-300/80'}`} />
+              <span className="truncate">{t.tasks}</span>
+            </span>
+            {unreadCountFor('task') > 0 && (
+              <span className="text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded-md bg-rose-500/90 text-white leading-none shrink-0">
+                {unreadCountFor('task') > 99 ? '99+' : unreadCountFor('task')}
+              </span>
+            )}
+          </button>
 
-        <button onClick={() => setView('meetings')} className={`w-full flex items-center gap-3 py-2.5 px-4 rounded-lg transition-colors font-medium cursor-pointer ${view === 'meetings' ? 'bg-slate-800 text-white' : 'hover:bg-slate-800/50'}`}>
-          <CalendarIcon className="w-5 h-5 text-purple-400" /> {t.meetings}
-        </button>
+          <button type="button" onClick={() => navigateToView('meetings')} className={getSidebarNavBtnClass(view === 'meetings')}>
+            <span className="flex items-center gap-3 min-w-0">
+              <CalendarIcon className={`w-4 h-4 shrink-0 ${view === 'meetings' ? 'text-white' : 'text-slate-300/80'}`} />
+              <span className="truncate">{t.meetings}</span>
+            </span>
+            {unreadCountFor('meeting') > 0 && (
+              <span className="text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded-md bg-[#3370FF] text-white leading-none shrink-0">
+                {unreadCountFor('meeting') > 99 ? '99+' : unreadCountFor('meeting')}
+              </span>
+            )}
+          </button>
 
-        <button onClick={() => setView('contacts')} className={`relative w-full flex items-center gap-3 py-2.5 px-4 rounded-lg transition-colors font-medium cursor-pointer ${view === 'contacts' ? 'bg-slate-800 text-white' : 'hover:bg-slate-800/50'}`}>
-          <Mail className="w-5 h-5 text-amber-400" /> {t.contacts}
-          {renderNotificationBadge(unreadCountFor('employee'), 'absolute top-2 right-3')}
-        </button>
+          <button type="button" onClick={() => navigateToView('contacts')} className={getSidebarNavBtnClass(view === 'contacts')}>
+            <span className="flex items-center gap-3 min-w-0">
+              <Mail className={`w-4 h-4 shrink-0 ${view === 'contacts' ? 'text-white' : 'text-slate-300/80'}`} />
+              <span className="truncate">{t.contacts}</span>
+            </span>
+            {unreadCountFor('employee') > 0 && (
+              <span className="text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded-md bg-rose-500/90 text-white leading-none shrink-0">
+                {unreadCountFor('employee') > 99 ? '99+' : unreadCountFor('employee')}
+              </span>
+            )}
+          </button>
 
-        {currentRole === 'admin' && (
-          <>
-            <button onClick={() => setView('users')} className={`w-full flex items-center gap-3 py-2.5 px-4 rounded-lg transition-colors font-medium cursor-pointer ${view === 'users' ? 'bg-slate-800 text-white' : 'hover:bg-slate-800/50'}`}>
-              <Users className="w-5 h-5 text-indigo-400" /> {t.userMgmt}
-            </button>
-            <button onClick={() => setView('admin-contacts')} className={`w-full flex items-center gap-3 py-2.5 px-4 rounded-lg transition-colors font-medium cursor-pointer ${view === 'admin-contacts' ? 'bg-slate-800 text-white' : 'hover:bg-slate-800/50'}`}>
-              <Shield className="w-5 h-5 text-rose-400" /> {t.adminContacts}
-            </button>
-            <button onClick={() => setView('branding')} className={`w-full flex items-center gap-3 py-2.5 px-4 rounded-lg transition-colors font-medium cursor-pointer ${view === 'branding' ? 'bg-slate-800 text-white' : 'hover:bg-slate-800/50'}`}>
-              <Settings className="w-5 h-5 text-cyan-400" /> {t.brandingSettings}
-            </button>
-          </>
-        )}
+          {currentRole === 'admin' && (
+            <>
+              <div className="pt-2 pb-1 px-1 text-xs font-medium text-slate-400">{t.adminSection}</div>
+              <button type="button" onClick={() => navigateToView('users')} className={getSidebarNavBtnClass(view === 'users')}>
+                <span className="flex items-center gap-3 min-w-0">
+                  <Users className={`w-4 h-4 shrink-0 ${view === 'users' ? 'text-white' : 'text-slate-300/80'}`} />
+                  <span className="truncate">{t.userMgmt}</span>
+                </span>
+              </button>
+              <button type="button" onClick={() => navigateToView('admin-contacts')} className={getSidebarNavBtnClass(view === 'admin-contacts')}>
+                <span className="flex items-center gap-3 min-w-0">
+                  <Shield className={`w-4 h-4 shrink-0 ${view === 'admin-contacts' ? 'text-white' : 'text-slate-300/80'}`} />
+                  <span className="truncate">{t.adminContacts}</span>
+                </span>
+              </button>
+              <button type="button" onClick={() => navigateToView('branding')} className={getSidebarNavBtnClass(view === 'branding')}>
+                <span className="flex items-center gap-3 min-w-0">
+                  <Settings className={`w-4 h-4 shrink-0 ${view === 'branding' ? 'text-white' : 'text-slate-300/80'}`} />
+                  <span className="truncate">{t.brandingSettings}</span>
+                </span>
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 pt-2">
-        <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">{t.chatHistory}</div>
-        <div className="space-y-1">
+      <div className="flex-1 overflow-y-auto px-3.5 pb-3 pt-1">
+        <div className="text-xs font-medium text-slate-400 mb-2 px-1">{t.chatHistory}</div>
+        <div className="space-y-1.5">
           {chats.map(chat => (
-            <button key={chat.id} onClick={() => { setActiveChatId(chat.id); setView('chat'); }} className={`w-full flex items-center gap-3 py-2 px-3 rounded-md text-sm truncate transition-colors text-left cursor-pointer ${activeChatId === chat.id && view === 'chat' ? 'bg-slate-800 text-white' : 'hover:bg-slate-800/50 text-slate-400 hover:text-slate-200'}`}>
-              <MessageSquare className="w-4 h-4 shrink-0" />
-              <span className="truncate">{chat.title}</span>
+            <button
+              key={chat.id}
+              type="button"
+              onClick={() => { setActiveChatId(chat.id); setView('chat'); setSidebarOpen(false); }}
+              className={`w-full flex items-center gap-2.5 py-2 px-3 rounded-xl border text-sm truncate transition-colors text-left cursor-pointer ${
+                activeChatId === chat.id && view === 'chat'
+                  ? 'bg-[#1456F0]/25 border-[#3370FF]/60 text-white shadow-sm'
+                  : 'bg-white/[0.04] hover:bg-white/[0.1] border-white/[0.07] hover:border-white/[0.14] text-slate-300 hover:text-white'
+              }`}
+            >
+              <MessageSquare className="w-4 h-4 shrink-0 opacity-80" />
+              <span className="truncate">{getChatDisplayTitle(chat)}</span>
             </button>
           ))}
         </div>
       </div>
 
-      <div className="p-4 border-t border-slate-700/50 bg-slate-800/30 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs font-mono">
-              {userInfo?.user_id || 'ID'}
+      <div className="p-3.5 border-t border-white/10 bg-black/20">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 shrink-0 rounded-lg bg-[#1456F0] text-white flex items-center justify-center font-semibold text-xs font-mono">
+              {(userInfo?.user_id || 'ID').slice(0, 2)}
             </div>
-            <div className="flex flex-col">
-              <span className="text-sm font-semibold text-white truncate max-w-[120px]">{userInfo?.name}</span>
-              <span className="text-xs text-indigo-300 font-mono uppercase">{currentRole}</span>
+            <div className="flex flex-col min-w-0">
+              <span className="text-sm font-semibold text-white truncate max-w-[118px]">{userInfo?.name}</span>
+              <span className="text-[11px] text-slate-300/80 font-mono">{userInfo?.user_id} · {currentRole.toUpperCase()}</span>
             </div>
           </div>
           
-          <button onClick={handleLogout} className="p-2 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer" title={t.logout}>
-            <LogOut className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              className="p-2 text-slate-300 hover:text-amber-300 bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 rounded-lg transition-colors cursor-pointer"
+              title={darkMode ? t.switchToLight : t.switchToDark}
+            >
+              {darkMode ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="p-2 text-slate-300 hover:text-rose-400 bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 rounded-lg transition-colors cursor-pointer"
+              title={t.logout}
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
     </div>
   );
 
+  const quickPrompts = t.quickPrompts || TRANSLATIONS.vi.quickPrompts;
+
   const renderChatArea = () => (
     <div className="flex-1 flex flex-col h-full bg-transparent">
-      <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-4 shadow-sm z-10">
-        <div className="flex items-center gap-3">
-          <button onClick={() => setSidebarOpen(true)} className="md:hidden p-1.5 hover:bg-slate-100 rounded-md text-slate-600">
+      <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-3 sm:px-5 gap-2 z-10 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <button type="button" onClick={() => setSidebarOpen(true)} className="md:hidden p-2 hover:bg-slate-100 rounded-lg text-slate-600 shrink-0 cursor-pointer" aria-label={t.openMenu}>
             <Menu className="w-5 h-5" />
           </button>
-          <h2 className="font-semibold text-slate-800 hidden sm:block">{activeChat?.title}</h2>
+          <h2 className="font-semibold text-slate-800 truncate text-sm sm:text-base">{getChatDisplayTitle(activeChat)}</h2>
           
-          <div className="ml-2 flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
-             <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-             <span className="text-xs font-medium text-slate-600 font-mono tracking-tight">{t.airGapped}</span>
-          </div>
+          <span className="hidden sm:inline-flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200 text-xs font-medium text-slate-600 shrink-0">
+            <Lock className="w-3 h-3 text-slate-500" />
+            <span>{t.airGapped}</span>
+          </span>
         </div>
         
-        <div className="flex items-center gap-3">
-          <button onClick={toggleLanguage} className="flex items-center gap-1 text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-3 rounded-md transition-colors border border-slate-200 font-medium cursor-pointer uppercase">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {renderThemeToggleButton()}
+          <button type="button" onClick={toggleLanguage} className="flex items-center gap-1 text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-2.5 rounded-lg transition-colors border border-slate-200 font-medium cursor-pointer uppercase">
             <Globe className="w-4 h-4" /> <span>{lang}</span>
           </button>
 
           {currentRole === 'admin' && (
             <button 
+              type="button"
               onClick={() => setShowUploadModal(true)} 
-              className="flex items-center gap-1.5 text-sm bg-indigo-50 hover:bg-indigo-100 text-indigo-700 py-1.5 px-3 rounded-md border border-indigo-200 font-medium transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 text-xs sm:text-sm bg-[#1456F0] hover:bg-[#0F46C8] text-white p-2 sm:py-1.5 sm:px-3 rounded-lg font-medium transition-colors cursor-pointer"
+              title={t.uploadBtn}
             >
               <Upload className="w-4 h-4" />
-              <span>{t.uploadBtn}</span>
+              <span className="hidden sm:inline">{t.uploadBtn}</span>
             </button>
           )}
         </div>
       </header>
 
-      <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-6">
-        {activeChat.messages.map((msg, idx) => (
-          <div key={idx} className={`flex gap-4 max-w-4xl mx-auto ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${msg.role === 'user' ? 'bg-indigo-100 text-indigo-600' : 'bg-emerald-100 text-emerald-600'}`}>
-              {msg.role === 'user' ? <User className="w-5 h-5" /> : <Bot className="w-5 h-5" />}
-            </div>
-            <div className={`px-4 py-3 rounded-2xl max-w-[85%] text-[15px] leading-relaxed shadow-sm ${msg.role === 'user' ? 'bg-indigo-600 text-white rounded-tr-sm' : 'bg-white text-slate-700 border border-slate-100 rounded-tl-sm'}`}>
-              <span className="whitespace-pre-wrap">{msg.content}</span>
-              {msg.citations && msg.citations.length > 0 && (
-                <div className="mt-3 pt-3 border-t border-slate-100/20 flex items-center gap-2 flex-wrap">
-                  {Array.from(msg.citations.reduce((groups, cite) => {
-                    const group = groups.get(cite.file);
-                    if (group) {
-                      group.pages.add(cite.page);
-                    } else {
-                      groups.set(cite.file, { ...cite, pages: new Set([cite.page]) });
-                    }
-                    return groups;
-                  }, new Map()).values()).map((cite) => {
-                    const canDownloadInChat = currentRole === 'admin' || cite.allow_download === 'all' || (cite.allow_download === 'role_based' && (cite.access === 'all' || cite.access === currentRole));
-                    const pages = Array.from(cite.pages).sort((a, b) => Number(a) - Number(b));
-
-                    return (
-                      <div key={cite.file} className="flex items-center gap-2 bg-slate-100/50 border border-slate-200/60 rounded-lg px-2.5 py-1 text-xs text-slate-600">
-                        <FileText className="w-3.5 h-3.5 text-indigo-400" />
-                        <span className="font-mono bg-white px-1.5 rounded border border-slate-100 font-medium">{cite.file}</span>
-                        <span className="text-slate-400">{t.page} {pages.join(', ')}</span>
-                        
-                        {canDownloadInChat ? (
-                          <button 
-                            onClick={() => handleDownloadFile(cite.file)} 
-                            className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded border border-indigo-100 ml-1 cursor-pointer"
-                            title="Tải file gốc"
-                          >
-                            <Download className="w-3 h-3" /> {t.download}
-                          </button>
-                        ) : (
-                          <span className="text-[10px] text-slate-400 font-mono italic flex items-center gap-0.5 ml-1">
-                            <Lock className="w-2.5 h-2.5 text-slate-300" /> Chỉ Xem
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
+      <div className="flex-1 min-h-0 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6">
+        {activeChat.messages.length === 0 ? (
+          <div className="h-full flex items-center justify-center">
+            <div className="w-full max-w-2xl bg-white/90 border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-xl bg-[#1456F0] text-white flex items-center justify-center shrink-0">
+                  <Bot className="w-5 h-5" />
                 </div>
-              )}
+                <div>
+                  <h3 className="text-base sm:text-lg font-bold text-slate-800">
+                    {`${t.chatGreetingPrefix}, ${userInfo?.name || t.chatGreetingFallback}`}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-500">
+                    {t.chatWelcomeSubtitle}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {quickPrompts.map((promptText, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => handleSendMessage(null, promptText)}
+                    className="text-left px-3.5 py-3 rounded-xl bg-slate-50 hover:bg-lark-50 border border-slate-200 hover:border-[#3370FF]/50 text-xs sm:text-sm font-medium text-slate-700 transition-colors cursor-pointer"
+                  >
+                    {promptText}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-        ))}
-        {isTyping && (
-          <div className="flex gap-4 max-w-4xl mx-auto">
-             <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center"><Bot className="w-5 h-5" /></div>
-             <div className="px-5 py-4 bg-white border border-slate-100 rounded-2xl shadow-sm text-slate-500 text-sm">{t.thinking}</div>
+        ) : (
+          <div className="max-w-4xl mx-auto space-y-3">
+            {activeChat.messages.map((msg, idx) => {
+              const isUser = msg.role === 'user';
+              return (
+                <div
+                  key={idx}
+                  className={`flex gap-3 p-3.5 sm:p-4 rounded-xl border transition-colors ${
+                    isUser
+                      ? 'bg-lark-50 border-[#B9D0FB]/70'
+                      : 'bg-white/95 border-slate-200'
+                  }`}
+                >
+                  <div
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-xs font-semibold ${
+                      isUser
+                        ? 'bg-[#1456F0] text-white font-mono'
+                        : 'bg-slate-800 text-white'
+                    }`}
+                  >
+                    {isUser ? (userInfo?.user_id || 'U').slice(0, 2) : <Bot className="w-4 h-4" />}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-sm font-semibold text-slate-800">
+                        {isUser ? (userInfo?.name || t.youLabel) : (branding.companyName || 'CorpAI')}
+                      </span>
+                      <span className="text-[11px] font-mono text-slate-400">
+                        {isUser ? currentRole.toUpperCase() : t.aiAssistantLabel}
+                      </span>
+                    </div>
+                    <div className="text-sm sm:text-[15px] leading-relaxed text-slate-700 whitespace-pre-wrap break-words">
+                      {msg.content}
+                    </div>
+                    {msg.citations && msg.citations.length > 0 && (
+                      <div className="mt-3 pt-2.5 border-t border-slate-200/70 flex items-center gap-2 flex-wrap">
+                        {Array.from(msg.citations.reduce((groups, cite) => {
+                          const group = groups.get(cite.file);
+                          if (group) {
+                            group.pages.add(cite.page);
+                          } else {
+                            groups.set(cite.file, { ...cite, pages: new Set([cite.page]) });
+                          }
+                          return groups;
+                        }, new Map()).values()).map((cite) => {
+                          const canDownloadInChat = currentRole === 'admin' || cite.allow_download === 'all' || (cite.allow_download === 'role_based' && (cite.access === 'all' || cite.access === currentRole));
+                          const pages = Array.from(cite.pages).sort((a, b) => Number(a) - Number(b));
+
+                          return (
+                            <div key={cite.file} className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-600">
+                              <FileText className="w-3.5 h-3.5 text-[#1456F0]" />
+                              <span className="font-mono font-medium text-slate-700">{cite.file}</span>
+                              <span className="text-slate-400 tabular-nums">{t.page} {pages.join(', ')}</span>
+                              
+                              {canDownloadInChat ? (
+                                <button 
+                                  type="button"
+                                  onClick={() => handleDownloadFile(cite.file)} 
+                                  className="flex items-center gap-1 text-[11px] font-semibold text-[#1456F0] hover:underline ml-1 cursor-pointer"
+                                  title={t.download}
+                                >
+                                  <Download className="w-3 h-3" /> {t.download}
+                                </button>
+                              ) : (
+                                <span className="text-[11px] text-slate-400 flex items-center gap-0.5 ml-1">
+                                  <Lock className="w-3 h-3" /> {t.viewOnly}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+            {isTyping && (
+              <div className="flex gap-3 p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-white/95" role="status" aria-live="polite">
+                <div className="w-8 h-8 rounded-lg bg-slate-800 text-white flex items-center justify-center shrink-0">
+                  <Bot className="w-4 h-4" />
+                </div>
+                <div className="flex-1">
+                  <div className="text-sm font-semibold text-slate-800 mb-0.5">{branding.companyName || 'CorpAI'}</div>
+                  <div className="text-sm text-slate-500">{t.thinking}</div>
+                </div>
+              </div>
+            )}
           </div>
         )}
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="shrink-0 p-4 bg-white border-t border-slate-200">
-        <form onSubmit={handleSendMessage} className="max-w-4xl mx-auto relative flex items-end gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2 focus-within:ring-2 focus-within:ring-indigo-500/20 focus-within:border-indigo-400 transition-all shadow-sm">
+      <div className="shrink-0 px-3 py-3 sm:px-6 sm:py-3.5 bg-white border-t border-slate-200">
+        <form onSubmit={handleSendMessage} className="max-w-4xl mx-auto relative flex items-end gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2 focus-within:ring-2 focus-within:ring-[#1456F0]/20 focus-within:border-[#1456F0] transition-colors">
           <textarea
+            aria-label={t.placeholder}
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSendMessage(e); } }}
             placeholder={t.placeholder}
-            className="flex-1 max-h-32 min-h-[44px] bg-transparent border-none focus:outline-none resize-none py-2.5 px-2 text-slate-700 placeholder:text-slate-400"
+            className="flex-1 max-h-32 min-h-[42px] bg-transparent border-none focus:outline-none resize-none py-2 px-2 text-sm text-slate-800 placeholder:text-slate-400"
             rows={1}
           />
-          <button type="submit" disabled={!inputValue.trim() || isTyping} className={`p-2.5 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${inputValue.trim() && !isTyping ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}>
-            <Send className="w-5 h-5" />
+          <button type="submit" aria-label={t.sendMessage} disabled={!inputValue.trim() || isTyping} className={`p-2.5 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${inputValue.trim() && !isTyping ? 'bg-[#1456F0] text-white hover:bg-[#0F46C8]' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}>
+            <Send className="w-4 h-4" />
           </button>
         </form>
-        <div className="text-center text-xs text-slate-400 mt-3 font-medium flex items-center justify-center gap-1.5">
-          <Lock className="w-3 h-3 text-emerald-500" /> {t.securityFooter}
+        <div className="text-center text-[11px] text-slate-500 mt-2 flex items-center justify-center gap-1.5">
+          <Lock className="w-3 h-3 text-slate-400 shrink-0" />
+          <span>{t.securityFooter}</span>
         </div>
       </div>
     </div>
   );
 
-  const renderDatabaseView = () => (
-    <div className="flex-1 flex flex-col h-full bg-slate-50 overflow-hidden relative">
-      <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-6 shadow-sm shrink-0">
-        <div className="flex items-center gap-3">
-          <button onClick={() => setSidebarOpen(true)} className="md:hidden p-1.5"><Menu className="w-5 h-5" /></button>
-          <Database className="w-5 h-5 text-emerald-500" />
-          <h2 className="font-semibold text-slate-800">{t.docTableTitle}</h2>
+  const renderDatabaseView = () => {
+    const readyCount = visibleDocuments.filter(d => d.indexed ?? d.status === 'Ready').length;
+    const readyPct = visibleDocuments.length > 0 ? Math.round((readyCount / visibleDocuments.length) * 100) : 0;
+
+    return (
+    <div className="flex-1 flex flex-col h-full bg-[#F5F6F7] overflow-hidden relative">
+      <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-3 sm:px-6 gap-2 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <button type="button" onClick={() => setSidebarOpen(true)} className="md:hidden p-2 hover:bg-slate-100 rounded-lg text-slate-600 shrink-0 cursor-pointer" aria-label={t.openMenu}><Menu className="w-5 h-5" /></button>
+          <Database className="w-5 h-5 text-[#1456F0] shrink-0" />
+          <h2 className="font-semibold text-slate-800 truncate text-sm sm:text-base">{t.docTableTitle}</h2>
         </div>
 
-        <div className="flex items-center gap-3">
-          <button onClick={toggleLanguage} className="flex items-center gap-1 text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-3 rounded-md border border-slate-200 font-medium cursor-pointer uppercase">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {renderThemeToggleButton()}
+          <button type="button" onClick={toggleLanguage} className="flex items-center gap-1 text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-2.5 rounded-lg border border-slate-200 font-medium cursor-pointer uppercase">
             <Globe className="w-4 h-4" /> <span>{lang}</span>
           </button>
           {currentRole === 'admin' && (
             <button 
+              type="button"
               onClick={() => setShowUploadModal(true)} 
-              className="flex items-center gap-1.5 text-sm bg-indigo-600 hover:bg-indigo-700 text-white py-1.5 px-3 rounded-md shadow-sm font-medium transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 text-xs sm:text-sm bg-[#1456F0] hover:bg-[#0F46C8] text-white p-2 sm:py-1.5 sm:px-3 rounded-lg font-medium transition-colors cursor-pointer"
+              title={t.uploadBtn}
             >
               <Upload className="w-4 h-4" />
-              <span>{t.uploadBtn}</span>
+              <span className="hidden sm:inline">{t.uploadBtn}</span>
             </button>
           )}
         </div>
       </header>
 
-      <div className="flex-1 overflow-auto p-6 space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+      <div className="flex-1 overflow-auto p-3 sm:p-6 space-y-4">
+        <div className="bg-white rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+          <div className="p-4 flex items-center justify-between">
             <div>
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{t.statTotal}</div>
-              <div className="text-2xl font-bold text-slate-800 mt-1">{visibleDocuments.length} <span className="text-sm font-normal text-slate-400">files</span></div>
+              <div className="text-xs font-medium text-slate-500">{t.statTotal}</div>
+              <div className="text-xl font-bold text-slate-800 mt-0.5 tabular-nums">{visibleDocuments.length} <span className="text-xs font-normal text-slate-500">{t.docsUnit}</span></div>
             </div>
-            <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl"><FileText className="w-6 h-6" /></div>
+            <FileText className="w-5 h-5 text-slate-400 shrink-0" />
           </div>
 
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div className="p-4 flex items-center justify-between">
             <div>
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{t.statIndexed}</div>
-              <div className="text-2xl font-bold text-emerald-600 mt-1">{indexedPercentage}% <span className="text-sm font-normal text-slate-400">ready</span></div>
+              <div className="text-xs font-medium text-slate-500">{t.statIndexed}</div>
+              <div className="text-xl font-bold text-emerald-600 mt-0.5 tabular-nums">{readyPct}% <span className="text-xs font-normal text-slate-500">({readyCount}/{visibleDocuments.length})</span></div>
             </div>
-            <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl"><Server className="w-6 h-6" /></div>
+            <Server className="w-5 h-5 text-slate-400 shrink-0" />
           </div>
 
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div className="p-4 flex items-center justify-between">
             <div>
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{t.statStorage}</div>
-              <div className="text-2xl font-bold text-slate-800 mt-1">
-                {storageInfo.vector_db_size} <span className="text-xs font-normal text-slate-400">(Tổng: {storageInfo.total_storage_size})</span>
+              <div className="text-xs font-medium text-slate-500">{t.statStorage}</div>
+              <div className="text-xl font-bold text-slate-800 mt-0.5 tabular-nums">
+                {storageInfo.vector_db_size} <span className="text-xs font-normal text-slate-500">· {t.storageTotalPrefix} {storageInfo.total_storage_size}</span>
               </div>
             </div>
-            <div className="p-3 bg-amber-50 text-amber-600 rounded-xl"><HardDrive className="w-6 h-6" /></div>
+            <HardDrive className="w-5 h-5 text-slate-400 shrink-0" />
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="p-3.5 sm:p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input 
                 type="text"
+                aria-label={t.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t.searchPlaceholder}
-                className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all shadow-sm"
+                className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/20 focus:border-[#1456F0] transition-colors"
               />
             </div>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left text-slate-600">
-              <thead className="text-xs text-slate-500 uppercase bg-slate-100/70 border-b border-slate-200">
+              <thead className="text-xs text-slate-500 bg-slate-50 border-b border-slate-200">
                 <tr>
-                  <th className="px-6 py-3.5 font-semibold">{t.colName}</th>
-                  <th className="px-6 py-3.5 font-semibold">{t.colType}</th>
-                  <th className="px-6 py-3.5 font-semibold">{t.colTag}</th>
-                  <th className="px-6 py-3.5 font-semibold">{t.colDate}</th>
-                  <th className="px-6 py-3.5 font-semibold">{t.colAccess}</th>
-                  <th className="px-6 py-3.5 font-semibold">Tải file gốc</th>
-                  <th className="px-6 py-3.5 font-semibold">{t.colStatus}</th>
-                  <th className="px-6 py-3.5 font-semibold text-right">{t.colAction}</th>
+                  <th className="px-5 py-3 font-semibold">{t.colName}</th>
+                  <th className="px-5 py-3 font-semibold">{t.colType}</th>
+                  <th className="px-5 py-3 font-semibold">{t.colTag}</th>
+                  <th className="px-5 py-3 font-semibold">{t.colDate}</th>
+                  <th className="px-5 py-3 font-semibold">{t.colAccess}</th>
+                  <th className="px-5 py-3 font-semibold">{t.colDownloadPolicy}</th>
+                  <th className="px-5 py-3 font-semibold">{t.colStatus}</th>
+                  <th className="px-5 py-3 font-semibold text-right">{t.colAction}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -1887,117 +2765,123 @@ export default function InternalChatbotApp() {
                   const currentStagedAccess = pendingDocChanges[doc.name]?.access || doc.access || 'all';
                   const currentStagedAllowDownload = pendingDocChanges[doc.name]?.allow_download || doc.allow_download || 'role_based';
 
-                  const canDownloadFile = doc.indexed && (currentRole === 'admin' || 
+                  const isDocIndexed = doc.indexed !== false;
+                  const canDownloadFile = isDocIndexed && (currentRole === 'admin' || 
                     currentStagedAllowDownload === 'all' || 
                     (currentStagedAllowDownload === 'role_based' && (currentStagedAccess === 'all' || currentStagedAccess === currentRole)));
 
                   return (
                     <tr key={doc.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="px-6 py-4 font-medium text-slate-800">
+                      <td className="px-5 py-3.5 font-medium text-slate-800">
                         <div className="flex items-center gap-2.5">
-                          <FileText className="w-4 h-4 text-indigo-500 shrink-0" />
+                          <FileText className="w-4 h-4 text-[#1456F0] shrink-0" />
                           <span className="truncate max-w-xs">{doc.name}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-4">{doc.type}</td>
+                      <td className="px-5 py-3.5 font-mono text-xs">{doc.type}</td>
                       
-                      <td className="px-6 py-4">
-                        {currentRole === 'admin' && doc.indexed ? (
+                      <td className="px-5 py-3.5 whitespace-nowrap">
+                        {currentRole === 'admin' && isDocIndexed ? (
                           <select
+                            aria-label={`${t.colTag} ${doc.name}`}
                             value={currentStagedTag}
                             onChange={(e) => handleStageDocChange(doc.name, doc.tag, doc.access, doc.allow_download, 'tag', e.target.value)}
-                            className={`text-xs font-semibold px-2.5 py-1 rounded-full border focus:outline-none cursor-pointer ${
+                            className={`text-xs font-medium px-2.5 py-1 rounded-md border focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25 cursor-pointer whitespace-nowrap ${
                               pendingDocChanges[doc.name]?.tag 
-                                ? 'bg-amber-100 text-amber-800 border-amber-300 ring-2 ring-amber-400/30 font-bold' 
-                                : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                ? 'bg-amber-50 text-amber-800 border-amber-300 font-semibold' 
+                                : 'bg-lark-50 text-[#1456F0] border-[#B9D0FB]'
                             }`}
                           >
                             {CATEGORY_TAGS.map(tag => (
-                              <option key={tag} value={tag}>🏷️ {tag}</option>
+                              <option key={tag} value={tag}>{getCategoryTagLabel(tag)}</option>
                             ))}
                           </select>
                         ) : currentRole === 'admin' ? (
-                          <span title="Re-upload this file to index it and assign access." className="text-xs text-amber-700">Not indexed</span>
+                          <span title={t.notIndexedTooltip} className="text-xs text-amber-700">{t.notIndexedLabel}</span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-600 border border-indigo-200">
-                            🏷️ {doc.tag || 'Nội bộ'}
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-lark-50 text-[#1456F0] border border-[#B9D0FB] whitespace-nowrap">
+                            {getCategoryTagLabel(doc.tag || 'Nội bộ')}
                           </span>
                         )}
                       </td>
 
-                      <td className="px-6 py-4 font-mono text-xs text-slate-500">{doc.date}</td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-slate-500 tabular-nums whitespace-nowrap">{doc.date}</td>
                       
-                      <td className="px-6 py-4">
-                        {currentRole === 'admin' && doc.indexed ? (
+                      <td className="px-5 py-3.5">
+                        {currentRole === 'admin' && isDocIndexed ? (
                           <select
+                            aria-label={`${t.colAccess} ${doc.name}`}
                             value={currentStagedAccess}
                             onChange={(e) => handleStageDocChange(doc.name, doc.tag, doc.access, doc.allow_download, 'access', e.target.value)}
-                            className={`text-xs font-bold px-2.5 py-1 rounded-full border focus:outline-none cursor-pointer uppercase ${
+                            className={`text-xs font-semibold px-2.5 py-1 rounded-md border focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25 cursor-pointer uppercase ${
                               pendingDocChanges[doc.name]?.access 
-                                ? 'bg-amber-100 text-amber-800 border-amber-300 ring-2 ring-amber-400/30' 
-                                : 'bg-slate-100 text-slate-700 border-slate-300'
+                                ? 'bg-amber-50 text-amber-800 border-amber-300' 
+                                : 'bg-slate-100 text-slate-700 border-slate-200'
                             }`}
                           >
-                            <option value="all">ALL</option>
+                            <option value="all">{t.allDepts}</option>
                             <option value="hr">HR</option>
                             <option value="it">IT</option>
-                            <option value="sales">SALES</option>
-                            <option value="admin">ADMIN</option>
+                            <option value="sales">Sales</option>
+                            <option value="admin">Admin</option>
                           </select>
                         ) : currentRole === 'admin' ? (
-                          <span title="Re-upload this file to index it and assign access." className="text-xs text-amber-700">Not indexed</span>
+                          <span title={t.notIndexedTooltip} className="text-xs text-amber-700">{t.notIndexedLabel}</span>
                         ) : (
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 uppercase">
-                            {doc.access || 'Not indexed'}
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 uppercase">
+                            {doc.access === 'all' ? t.allDepts : (doc.access || t.notIndexedLabel)}
                           </span>
                         )}
                       </td>
 
-                      <td className="px-6 py-4">
-                        {currentRole === 'admin' && doc.indexed ? (
+                      <td className="px-5 py-3.5">
+                        {currentRole === 'admin' && isDocIndexed ? (
                           <select
+                            aria-label={`${t.colDownloadPolicy} ${doc.name}`}
                             value={currentStagedAllowDownload}
                             onChange={(e) => handleStageDocChange(doc.name, doc.tag, doc.access, doc.allow_download, 'allow_download', e.target.value)}
-                            className={`text-xs font-semibold px-2 py-1 rounded-full border focus:outline-none cursor-pointer ${
+                            className={`text-xs font-medium px-2.5 py-1 rounded-md border focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25 cursor-pointer ${
                               pendingDocChanges[doc.name]?.allow_download 
-                                ? 'bg-amber-100 text-amber-800 border-amber-300 ring-2 ring-amber-400/30 font-bold' 
-                                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                ? 'bg-amber-50 text-amber-800 border-amber-300 font-semibold' 
+                                : 'bg-slate-100 text-slate-700 border-slate-200'
                             }`}
                           >
-                            <option value="role_based">🎯 Role Based</option>
-                            <option value="all">🌐 All Users</option>
-                            <option value="admin_only">🔒 Admin Only</option>
+                            <option value="role_based">{t.downloadRoleBased}</option>
+                            <option value="all">{t.allStaff}</option>
+                            <option value="admin_only">{t.adminOnlyShort}</option>
                           </select>
                         ) : currentRole === 'admin' ? (
-                          <span title="Re-upload this file to index it and assign access." className="text-xs text-amber-700">Not indexed</span>
+                          <span title={t.notIndexedTooltip} className="text-xs text-amber-700">{t.notIndexedLabel}</span>
                         ) : (
-                          <span className="text-xs font-medium text-slate-500">
-                            {doc.allow_download === 'all' ? '🌐 Tất cả' : doc.allow_download === 'role_based' ? '🎯 Phòng ban' : doc.allow_download === 'admin_only' ? '🔒 Khóa' : 'Not indexed'}
+                          <span className="text-xs font-medium text-slate-600">
+                            {doc.allow_download === 'all' ? t.allDepts : doc.allow_download === 'role_based' ? t.downloadRoleBased : doc.allow_download === 'admin_only' ? t.adminOnlyShort : t.notIndexedLabel}
                           </span>
                         )}
                       </td>
 
-                      <td className="px-6 py-4 text-xs font-medium text-emerald-600">{doc.chunks}</td>
+                      <td className="px-5 py-3.5 text-xs font-medium text-emerald-600 tabular-nums">{doc.chunks}</td>
                       
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-5 py-3.5 text-right">
                         <div className="flex items-center justify-end gap-1">
                           {canDownloadFile ? (
                             <button 
+                              type="button"
                               onClick={() => handleDownloadFile(doc.name)} 
-                              className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer" 
-                              title="Tải file gốc"
+                              className="p-1.5 text-slate-500 hover:text-[#1456F0] hover:bg-lark-50 rounded-lg transition-colors cursor-pointer" 
+                              title={t.download}
                             >
                               <Download className="w-4 h-4" />
                             </button>
                           ) : (
-                            <Lock className="w-3.5 h-3.5 text-slate-300 inline mr-1" title="Chỉ được hỏi AI, không được tải file" />
+                            <Lock className="w-3.5 h-3.5 text-slate-400 inline mr-1" title={t.askOnlyTooltip} />
                           )}
 
                           {currentRole === 'admin' && (
                             <button 
+                              type="button"
                               onClick={() => handleDeleteDoc(doc.name)} 
-                              className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer ml-1" 
-                              title="Gỡ tài liệu khỏi CSDL"
+                              className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer ml-1" 
+                              title={t.deleteDocTooltip}
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -2014,138 +2898,159 @@ export default function InternalChatbotApp() {
       </div>
 
       {Object.keys(pendingDocChanges).length > 0 && (
-        <div className="fixed bottom-6 right-6 bg-slate-900 text-white px-6 py-3.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-4 z-50">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
-            <span>{Object.keys(pendingDocChanges).length} unsaved changes</span>
+        <div role="status" className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-4 z-50">
+          <div className="text-sm font-medium tabular-nums">
+            <span className="text-amber-300 font-semibold">{Object.keys(pendingDocChanges).length}</span> {t.unsavedChanges}
           </div>
 
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={handleSaveAllDocChanges}
               disabled={isSavingDocs}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2 rounded-xl text-sm transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+              className="bg-[#1456F0] hover:bg-[#0F46C8] text-white font-medium px-3.5 py-1.5 rounded-lg text-sm transition-colors cursor-pointer"
             >
-              <span>{isSavingDocs ? 'Saving...' : 'Save Changes'}</span>
+              {isSavingDocs ? t.saving : t.saveChanges}
             </button>
 
             <button
+              type="button"
               onClick={handleDiscardDocChanges}
-              className="bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium px-3.5 py-2 rounded-xl text-sm transition-all cursor-pointer"
+              className="bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium px-3 py-1.5 rounded-lg text-sm transition-colors cursor-pointer"
             >
-              Cancel
+              {t.cancel}
             </button>
           </div>
         </div>
       )}
     </div>
-  );
+    );
+  };
 
   const renderTasksView = () => {
     const filteredTasks = tasks.filter(t => taskFilterDept === 'all' || t.department === taskFilterDept);
 
     return (
-      <div className="flex-1 flex flex-col h-full bg-slate-50 overflow-hidden">
-        <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-6 shadow-sm shrink-0">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setSidebarOpen(true)} className="md:hidden p-1.5"><Menu className="w-5 h-5" /></button>
-            <CheckSquare className="w-5 h-5 text-blue-600" />
-            <h2 className="font-semibold text-slate-800">{t.taskTitle}</h2>
+      <div className="flex-1 flex flex-col h-full bg-[#F5F6F7] overflow-hidden">
+        <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-3 sm:px-6 gap-2 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <button type="button" onClick={() => setSidebarOpen(true)} className="md:hidden p-2 hover:bg-slate-100 rounded-lg text-slate-600 shrink-0 cursor-pointer" aria-label={t.openMenu}><Menu className="w-5 h-5" /></button>
+            <CheckSquare className="w-5 h-5 text-[#1456F0] shrink-0" />
+            <h2 className="font-semibold text-slate-800 truncate text-sm sm:text-base">{t.taskTitle}</h2>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button onClick={toggleLanguage} className="flex items-center gap-1 text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-3 rounded-md border border-slate-200 font-medium cursor-pointer uppercase">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {renderThemeToggleButton()}
+            <button type="button" onClick={toggleLanguage} className="flex items-center gap-1 text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-2.5 rounded-lg border border-slate-200 font-medium cursor-pointer uppercase">
               <Globe className="w-4 h-4" /> <span>{lang}</span>
             </button>
             {currentRole === 'admin' && (
               <button
+                type="button"
                 onClick={() => setShowCreateTaskModal(true)}
-                className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm flex items-center gap-2 cursor-pointer transition-colors"
+                className="bg-[#1456F0] hover:bg-[#0F46C8] text-white text-xs sm:text-sm font-medium p-2 sm:px-3.5 sm:py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer transition-colors"
+                title={t.btnNewTask}
               >
-                <Plus className="w-4 h-4" /> {t.btnNewTask}
+                <Plus className="w-4 h-4" /> <span className="hidden sm:inline">{t.btnNewTask}</span>
               </button>
             )}
           </div>
         </header>
 
-        <div className="flex-1 overflow-auto p-6 space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{t.statTotalTasks}</div>
-              <div className="text-2xl font-bold text-slate-800 mt-1">{filteredTasks.length} <span className="text-sm font-normal text-slate-400">tasks</span></div>
+        <div className="flex-1 overflow-auto p-3 sm:p-6 space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200 grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-slate-200">
+            <div className="p-4">
+              <div className="text-xs font-medium text-slate-500">{t.statTotalTasks}</div>
+              <div className="text-xl font-bold text-slate-800 mt-0.5 tabular-nums">{filteredTasks.length}</div>
             </div>
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="text-xs font-semibold text-amber-500 uppercase tracking-wider">{t.statInProgress}</div>
-              <div className="text-2xl font-bold text-amber-600 mt-1">{filteredTasks.filter(t => t.status === 'in_progress').length}</div>
+            <div className="p-4">
+              <div className="text-xs font-medium text-slate-500">{t.statInProgress}</div>
+              <div className="text-xl font-bold text-amber-600 mt-0.5 tabular-nums">{filteredTasks.filter(t => t.status === 'in_progress').length}</div>
             </div>
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="text-xs font-semibold text-emerald-500 uppercase tracking-wider">{t.statCompleted}</div>
-              <div className="text-2xl font-bold text-emerald-600 mt-1">{filteredTasks.filter(t => t.status === 'completed').length}</div>
+            <div className="p-4">
+              <div className="text-xs font-medium text-slate-500">{t.statCompleted}</div>
+              <div className="text-xl font-bold text-emerald-600 mt-0.5 tabular-nums">{filteredTasks.filter(t => t.status === 'completed').length}</div>
             </div>
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="text-xs font-semibold text-indigo-500 uppercase tracking-wider">{t.statTodo}</div>
-              <div className="text-2xl font-bold text-indigo-600 mt-1">{filteredTasks.filter(t => t.status === 'todo').length}</div>
-            </div>
-          </div>
-
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-500 uppercase">{t.filterDept}</span>
-              <button onClick={() => setTaskFilterDept('all')} className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-colors ${taskFilterDept === 'all' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>{t.allDepts}</button>
-              <button onClick={() => setTaskFilterDept('it')} className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-colors ${taskFilterDept === 'it' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>💻 IT Team</button>
-              <button onClick={() => setTaskFilterDept('hr')} className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-colors ${taskFilterDept === 'hr' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>👥 HR Team</button>
-              <button onClick={() => setTaskFilterDept('sales')} className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-colors ${taskFilterDept === 'sales' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>📈 Sales Team</button>
+            <div className="p-4">
+              <div className="text-xs font-medium text-slate-500">{t.statTodo}</div>
+              <div className="text-xl font-bold text-[#1456F0] mt-0.5 tabular-nums">{filteredTasks.filter(t => t.status === 'todo').length}</div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-white p-3 sm:p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-medium text-slate-500">{t.filterDept}</span>
+              {[
+                { id: 'all', label: t.allDepts },
+                { id: 'it', label: 'Kỹ thuật (IT)' },
+                { id: 'hr', label: 'Nhân sự (HR)' },
+                { id: 'sales', label: 'Kinh doanh' }
+              ].map((dept) => (
+                <button
+                  key={dept.id}
+                  type="button"
+                  onClick={() => setTaskFilterDept(dept.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                    taskFilterDept === dept.id
+                      ? 'bg-[#1456F0] text-white'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  {dept.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {filteredTasks.map(task => (
-              <div key={task.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between hover:border-blue-300 transition-all">
+              <div key={task.id} className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col justify-between hover:border-[#3370FF]/60 transition-colors">
                 <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-mono font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded border border-blue-200">{task.id}</span>
-                    <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase ${
-                      task.priority === 'Gấp' || task.priority === 'Urgent' ? 'bg-rose-100 text-rose-700' :
-                      task.priority === 'Cao' || task.priority === 'High' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'
+                  <div className="flex items-center justify-between mb-2.5">
+                    <span className="text-xs font-mono font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">{task.id}</span>
+                    <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${
+                      task.priority === 'Gấp' || task.priority === 'Urgent' ? 'bg-rose-50 text-rose-700 border border-rose-200' :
+                      task.priority === 'Cao' || task.priority === 'High' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-600 border border-slate-200'
                     }`}>
-                      🔥 {task.priority}
+                      {getPriorityLabel(task.priority)}
                     </span>
                   </div>
 
-                  <h3 className="font-bold text-slate-800 text-base mb-1.5">{task.title}</h3>
-                  <p className="text-xs text-slate-500 mb-4 line-clamp-2">{task.description}</p>
+                  <h3 className="font-semibold text-slate-800 text-sm sm:text-base mb-1">{task.title}</h3>
+                  <p className="text-xs text-slate-500 mb-3.5 line-clamp-2">{task.description}</p>
 
-                  <div className="space-y-2 pt-2 border-t border-slate-100 text-xs">
+                  <div className="space-y-1.5 pt-2.5 border-t border-slate-100 text-xs">
                     <div className="flex justify-between text-slate-600">
                       <span className="text-slate-400">{t.taskTeam}</span>
-                      <span className="font-semibold uppercase text-indigo-600">{task.department}</span>
+                      <span className="font-medium uppercase text-[#1456F0]">{task.department}</span>
                     </div>
                     <div className="flex justify-between text-slate-600">
                       <span className="text-slate-400">{t.taskAssignee}</span>
-                      <span className="font-semibold">{task.assignee_name} ({task.assignee_id})</span>
+                      <span className="font-medium">{task.assignee_name} ({task.assignee_id})</span>
                     </div>
                     <div className="flex justify-between text-slate-600">
                       <span className="text-slate-400">{t.taskDeadline}</span>
-                      <span className="font-bold text-rose-600 flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {task.deadline}</span>
+                      <span className="font-medium text-rose-600 flex items-center gap-1 tabular-nums"><Clock className="w-3.5 h-3.5" /> {task.deadline}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                   <select
+                    aria-label={`${t.colStatusPresent} ${task.title}`}
                     value={task.status}
                     onChange={(e) => handleUpdateTaskStatus(task.id, e.target.value)}
-                    className="text-xs font-bold px-2.5 py-1.5 rounded-lg border bg-slate-50 focus:outline-none cursor-pointer"
+                    className="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25 cursor-pointer"
                   >
-                    <option value="todo">⚪ {t.statTodo}</option>
-                    <option value="in_progress">🟡 {t.statInProgress}</option>
-                    <option value="completed">🟢 {t.statCompleted}</option>
-                    <option value="on_hold">🔴 Hold</option>
+                    <option value="todo">{t.statTodo}</option>
+                    <option value="in_progress">{t.statInProgress}</option>
+                    <option value="completed">{t.statCompleted}</option>
+                    <option value="on_hold">{t.statOnHold}</option>
                   </select>
 
                   {currentRole === 'admin' && (
-                    <button onClick={() => handleDeleteTask(task.id)} className="text-xs text-rose-500 hover:text-rose-700 font-medium cursor-pointer">
-                      Delete
+                    <button type="button" onClick={() => handleDeleteTask(task.id)} className="text-xs text-rose-600 hover:text-rose-700 font-medium cursor-pointer">
+                      {t.delete}
                     </button>
                   )}
                 </div>
@@ -2153,204 +3058,92 @@ export default function InternalChatbotApp() {
             ))}
           </div>
         </div>
-
-        {showCreateTaskModal && (
-          <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl p-6 max-w-lg w-full shadow-2xl border border-slate-100">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-bold text-slate-800 text-lg flex items-center gap-2">
-                  <CheckSquare className="w-5 h-5 text-blue-600" /> {t.modalTaskTitle}
-                </h3>
-                <button onClick={() => setShowCreateTaskModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer"><X className="w-5 h-5" /></button>
-              </div>
-
-              <form onSubmit={handleCreateTaskSubmit} className="space-y-3.5">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.taskNameInput}</label>
-                  <input 
-                    type="text" 
-                    value={newTaskForm.title}
-                    onChange={(e) => setNewTaskForm({...newTaskForm, title: e.target.value})}
-                    placeholder="E.g. Upgrade CSDL Server Q4"
-                    required
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.taskDescInput}</label>
-                  <textarea 
-                    value={newTaskForm.description}
-                    onChange={(e) => setNewTaskForm({...newTaskForm, description: e.target.value})}
-                    placeholder="..."
-                    rows={3}
-                    className="w-full p-3 border border-slate-200 rounded-xl text-xs focus:outline-none"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.taskDeptInput}</label>
-                    <select 
-                      value={newTaskForm.department}
-                      onChange={(e) => setNewTaskForm({...newTaskForm, department: e.target.value})}
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none"
-                    >
-                      <option value="it">💻 IT Team</option>
-                      <option value="hr">👥 HR Team</option>
-                      <option value="sales">📈 Sales Team</option>
-                      <option value="all">🌐 All Company</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.taskPriorityInput}</label>
-                    <select 
-                      value={newTaskForm.priority}
-                      onChange={(e) => setNewTaskForm({...newTaskForm, priority: e.target.value})}
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none"
-                    >
-                      <option value="Gấp">🔥 Urgent</option>
-                      <option value="Cao">⚡ High</option>
-                      <option value="Trung bình">📘 Medium</option>
-                      <option value="Thấp">🟢 Low</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.taskAssigneeNameInput}</label>
-                    <input 
-                      type="text" 
-                      value={newTaskForm.assignee_name}
-                      onChange={(e) => setNewTaskForm({...newTaskForm, assignee_name: e.target.value})}
-                      placeholder="Trần Thị B"
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.taskDeadline}</label>
-                    <input 
-                      type="date" 
-                      value={newTaskForm.deadline}
-                      onChange={(e) => setNewTaskForm({...newTaskForm, deadline: e.target.value})}
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <button 
-                  type="submit" 
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-xl text-sm shadow-md transition-all mt-2 cursor-pointer"
-                >
-                  {t.btnConfirmTask}
-                </button>
-              </form>
-            </div>
-          </div>
-        )}
       </div>
     );
   };
 
-  const getNotificationIcon = (type) => {
-    if (type === 'meeting') return <CalendarIcon className="w-5 h-5" />;
-    if (type === 'task') return <CheckSquare className="w-5 h-5" />;
-    if (type === 'employee') return <User className="w-5 h-5" />;
-    return <Database className="w-5 h-5" />;
-  };
-
-  const getNotificationTypeLabel = (type) => {
-    const labels = {
-      vi: { document: 'Tài liệu', meeting: 'Lịch họp', task: 'Công việc', employee: 'Nhân viên' },
-      en: { document: 'Document', meeting: 'Meeting', task: 'Task', employee: 'Employee' },
-      de: { document: 'Dokument', meeting: 'Meeting', task: 'Aufgabe', employee: 'Mitarbeiter' }
-    };
-    return (labels[lang] || labels.vi)[type] || (lang === 'en' ? 'Update' : 'Cập nhật');
-  };
-
-  const formatNotificationTime = (value) => {
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return '';
-    const locale = lang === 'vi' ? 'vi-VN' : lang === 'de' ? 'de-DE' : 'en-US';
-    return date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
-  };
-
   const renderMeetingsView = () => {
     const calendarDays = getCalendarDays();
-    const currentMonthYearStr = currentCalendarDate.toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-US', { month: 'long', year: 'numeric' });
-    const canManageSelectedMeeting =
-      currentRole === 'admin' || selectedMeeting?.secretary === userInfo?.user_id;
+    const calendarLocale = lang === 'vi' ? 'vi-VN' : lang === 'de' ? 'de-DE' : 'en-US';
+    const currentMonthYearStr = currentCalendarDate.toLocaleDateString(calendarLocale, { month: 'long', year: 'numeric' });
 
     return (
-      <div className="flex-1 flex flex-col h-full bg-slate-50 overflow-hidden">
-        <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-6 shadow-sm shrink-0">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setSidebarOpen(true)} className="md:hidden p-1.5"><Menu className="w-5 h-5" /></button>
-            <CalendarIcon className="w-5 h-5 text-purple-600" />
-            <h2 className="font-semibold text-slate-800">{t.meetingTitle}</h2>
+      <div className="flex-1 flex flex-col h-full bg-[#F5F6F7] overflow-hidden">
+        <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-3 sm:px-6 gap-2 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <button type="button" onClick={() => setSidebarOpen(true)} className="md:hidden p-2 hover:bg-slate-100 rounded-lg text-slate-600 shrink-0 cursor-pointer" aria-label={t.openMenu}><Menu className="w-5 h-5" /></button>
+            <CalendarIcon className="w-5 h-5 text-[#1456F0] shrink-0" />
+            <h2 className="font-semibold text-slate-800 truncate text-sm sm:text-base">{t.meetingTitle}</h2>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button onClick={toggleLanguage} className="flex items-center gap-1 text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-3 rounded-md border border-slate-200 font-medium cursor-pointer uppercase">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {renderThemeToggleButton()}
+            <button type="button" onClick={toggleLanguage} className="flex items-center gap-1 text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-2.5 rounded-lg border border-slate-200 font-medium cursor-pointer uppercase">
               <Globe className="w-4 h-4" /> <span>{lang}</span>
             </button>
             {currentRole === 'admin' && (
               <button
+                type="button"
                 onClick={() => setShowCreateMeetingModal(true)}
-                className="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm flex items-center gap-2 cursor-pointer transition-colors"
+                className="bg-[#1456F0] hover:bg-[#0F46C8] text-white text-xs sm:text-sm font-medium p-2 sm:px-3.5 sm:py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer transition-colors"
+                title={t.btnNewMeeting}
               >
-                <Plus className="w-4 h-4" /> {t.btnNewMeeting}
+                <Plus className="w-4 h-4" /> <span className="hidden sm:inline">{t.btnNewMeeting}</span>
               </button>
             )}
           </div>
         </header>
 
-        <div className="flex-1 overflow-auto p-6 space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <h3 className="text-xl font-bold text-slate-800 capitalize">{currentMonthYearStr}</h3>
+        <div className="flex-1 overflow-auto p-3 sm:p-6 space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200 p-3.5 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                <h3 className="text-base sm:text-lg font-bold text-slate-800 capitalize">{currentMonthYearStr}</h3>
                 <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200">
-                  <button onClick={handlePrevMonth} className="px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-white rounded-md transition-all cursor-pointer">{t.prevMonth}</button>
-                  <button onClick={handleToday} className="px-2.5 py-1 text-xs font-bold text-indigo-600 hover:bg-white rounded-md transition-all cursor-pointer">{t.today}</button>
-                  <button onClick={handleNextMonth} className="px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-white rounded-md transition-all cursor-pointer">{t.nextMonth}</button>
+                  <button type="button" onClick={handlePrevMonth} className="px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-white rounded-md transition-colors cursor-pointer">{t.prevMonth}</button>
+                  <button type="button" onClick={handleToday} className="px-2.5 py-1 text-xs font-semibold text-[#1456F0] hover:bg-white rounded-md transition-colors cursor-pointer">{t.today}</button>
+                  <button type="button" onClick={handleNextMonth} className="px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-white rounded-md transition-colors cursor-pointer">{t.nextMonth}</button>
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={handleExportMonthlyPdf}
-                  className="text-xs font-semibold bg-white text-slate-700 px-3 py-1.5 rounded-full border border-slate-200 hover:border-purple-300 hover:text-purple-700 flex items-center gap-1.5 cursor-pointer"
+                  className="text-xs font-medium bg-white text-slate-700 px-3 py-1 rounded-md border border-slate-200 hover:border-[#3370FF] hover:text-[#1456F0] flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
                   PDF
                 </button>
-                <span className="text-xs font-semibold bg-purple-50 text-purple-700 px-3.5 py-1.5 rounded-full border border-purple-200">
+                <span className="text-xs font-medium bg-lark-50 text-[#1456F0] px-3 py-1 rounded-md border border-[#B9D0FB] tabular-nums">
                   {meetings.length} {t.mtgSavedCount}
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-7 gap-2 text-center text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-              <div>{t.dayMon}</div><div>{t.dayTue}</div><div>{t.dayWed}</div><div>{t.dayThu}</div><div>{t.dayFri}</div><div className="text-rose-400">{t.daySat}</div><div className="text-rose-400">{t.daySun}</div>
+            <div className="overflow-x-auto -mx-2 px-2 pb-1">
+              <div className="min-w-[600px]">
+            <div className="grid grid-cols-7 gap-2 text-center text-xs font-semibold text-slate-500 mb-2">
+              <div>{t.dayMon}</div><div>{t.dayTue}</div><div>{t.dayWed}</div><div>{t.dayThu}</div><div>{t.dayFri}</div><div className="text-rose-500">{t.daySat}</div><div className="text-rose-500">{t.daySun}</div>
             </div>
 
             <div className="grid grid-cols-7 gap-2">
               {calendarDays.map((item, index) => {
                 if (!item.day) {
-                  return <div key={`empty-${index}`} className="min-h-[105px] bg-slate-100/30 rounded-xl border border-dashed border-slate-100"></div>;
+                  return <div key={`empty-${index}`} className="min-h-[100px] bg-slate-50 rounded-lg border border-dashed border-slate-200/70"></div>;
                 }
 
                 const dayMeetings = meetings.filter(m => m.date === item.dateStr);
+                const isTodayCell = item.dateStr === todayDateStr;
 
                 return (
-                  <div key={item.dateStr} className={`min-h-[105px] bg-slate-50/70 border rounded-xl p-2 flex flex-col justify-between hover:border-purple-400 transition-all hover:shadow-xs ${item.dateStr === todayDateStr ? 'border-purple-500 ring-2 ring-purple-100 bg-purple-50/60' : 'border-slate-200/80'}`}>
+                  <div key={item.dateStr} className={`min-h-[100px] border rounded-lg p-2 flex flex-col justify-between hover:border-[#3370FF]/60 transition-colors ${isTodayCell ? 'bg-lark-50 border-[#1456F0] ring-1 ring-[#1456F0]/25' : 'bg-slate-50/70 border-slate-200'}`}>
                     <div className="flex justify-between items-center">
-                      <span className={`text-xs font-bold font-mono ${item.dateStr === todayDateStr ? 'w-7 h-7 rounded-full bg-purple-600 text-white flex items-center justify-center' : 'text-slate-700'}`}>{item.day}</span>
+                      <span className={`text-xs font-semibold font-mono tabular-nums ${isTodayCell ? 'w-6 h-6 rounded-full bg-[#1456F0] text-white flex items-center justify-center' : 'text-slate-700'}`}>{item.day}</span>
                       {dayMeetings.length > 0 && (
-                        <span className="w-2 h-2 rounded-full bg-purple-500 animate-pulse"></span>
+                        <span className="text-[10px] font-semibold text-[#1456F0] bg-lark-50 px-1.5 py-0.5 rounded tabular-nums">
+                          {dayMeetings.length}
+                        </span>
                       )}
                     </div>
 
@@ -2358,11 +3151,12 @@ export default function InternalChatbotApp() {
                       {dayMeetings.map(m => (
                         <button
                           key={m.id}
+                          type="button"
                           onClick={() => handleOpenTrackingModal(m)}
-                          className="w-full text-left bg-purple-600 hover:bg-purple-700 text-white p-1.5 rounded-lg text-xs font-medium shadow-xs transition-all block cursor-pointer"
+                          className="w-full text-left bg-[#1456F0] hover:bg-[#0F46C8] text-white p-1.5 rounded-md text-xs font-medium transition-colors block cursor-pointer"
                         >
-                          <div className="font-bold truncate">{m.title}</div>
-                          <div className="text-[10px] opacity-85 mt-0.5">{m.start_time} - {m.location}</div>
+                          <div className="font-semibold truncate">{m.title}</div>
+                          <div className="text-[10px] opacity-90 mt-0.5 tabular-nums">{m.start_time} · {m.location}</div>
                         </button>
                       ))}
                     </div>
@@ -2370,284 +3164,10 @@ export default function InternalChatbotApp() {
                 );
               })}
             </div>
+              </div>
+            </div>
           </div>
         </div>
-
-        {showCreateMeetingModal && (
-          <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl p-6 max-w-lg w-full shadow-2xl border border-slate-100">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-bold text-slate-800 text-lg flex items-center gap-2">
-                  <CalendarIcon className="w-5 h-5 text-purple-600" /> {t.modalMeetingTitle}
-                </h3>
-                <button onClick={() => setShowCreateMeetingModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer"><X className="w-5 h-5" /></button>
-              </div>
-
-              <form onSubmit={handleCreateMeetingSubmit} className="space-y-3.5">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.mtgTitleInput}</label>
-                  <input 
-                    type="text" 
-                    value={newMeetingForm.title}
-                    onChange={(e) => setNewMeetingForm({...newMeetingForm, title: e.target.value})}
-                    placeholder="E.g. AI Project Evaluation Q4"
-                    required
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/20"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.mtgDateInput}</label>
-                    <input 
-                      type="date" 
-                      value={newMeetingForm.date}
-                      onChange={(e) => setNewMeetingForm({...newMeetingForm, date: e.target.value})}
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/20"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.mtgLocationInput}</label>
-                    <input 
-                      type="text" 
-                      value={newMeetingForm.location}
-                      onChange={(e) => setNewMeetingForm({...newMeetingForm, location: e.target.value})}
-                      placeholder="Meeting Room A - 3rd Floor"
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/20"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.mtgStartInput}</label>
-                    <input 
-                      type="time" 
-                      value={newMeetingForm.start_time}
-                      onChange={(e) => setNewMeetingForm({...newMeetingForm, start_time: e.target.value})}
-                      className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.mtgEndInput}</label>
-                    <input 
-                      type="time" 
-                      value={newMeetingForm.end_time}
-                      onChange={(e) => setNewMeetingForm({...newMeetingForm, end_time: e.target.value})}
-                      className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.mtgLeadInput}</label>
-                    <input 
-                      type="text" 
-                      value={newMeetingForm.lead}
-                      onChange={(e) => setNewMeetingForm({...newMeetingForm, lead: e.target.value})}
-                      placeholder="Admin / PM"
-                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.mtgSecretaryInput}</label>
-                    <input 
-                      type="text" 
-                      value={newMeetingForm.secretary_name}
-                      onChange={(e) => setNewMeetingForm({...newMeetingForm, secretary_name: e.target.value})}
-                      placeholder="Nguyễn Văn A"
-                      className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                {currentRole === 'admin' && (
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="block text-xs font-semibold text-slate-500 uppercase">
-                        {t.mtgAttendees} ({newMeetingForm.attendees.length} {t.mtgSelected})
-                      </label>
-                      <div className="flex items-center gap-2">
-                        <button type="button" onClick={handleSelectAllAttendees} className="text-[11px] text-purple-600 font-semibold hover:text-purple-800 cursor-pointer">{t.mtgSelectFiltered}</button>
-                        <span className="text-slate-300">|</span>
-                        <button type="button" onClick={handleClearAttendees} className="text-[11px] text-slate-500 font-semibold hover:text-slate-700 cursor-pointer">{t.mtgClearAttendees}</button>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 mb-2">
-                      <label htmlFor="meeting-attendee-role" className="text-xs text-slate-500">{t.mtgAttendeeRoleFilter}</label>
-                      <select
-                        id="meeting-attendee-role"
-                        value={attendeeRoleFilter}
-                        onChange={(e) => setAttendeeRoleFilter(e.target.value)}
-                        className="px-2 py-1 border border-slate-200 rounded-lg text-xs bg-white"
-                      >
-                        <option value="all">{t.mtgAllRoles}</option>
-                        {ROLES.map(role => (
-                          <option key={role.id} value={role.id}>
-                            {lang === 'vi' ? role.labelVi : role.labelEn}
-                          </option>
-                        ))}
-                        <option value="unassigned">{t.mtgUnassignedRole}</option>
-                      </select>
-                    </div>
-                    <div className="max-h-28 overflow-y-auto border border-slate-200 rounded-xl p-2 grid grid-cols-2 gap-1.5 bg-slate-50">
-                      {visibleAttendeeContacts.map(contact => {
-                        const selected = newMeetingForm.attendees?.some(attendee => attendee.user_id === contact.user_id);
-                        return (
-                          <label key={contact.user_id} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs cursor-pointer border ${selected ? 'bg-purple-50 border-purple-200 text-purple-800' : 'bg-white border-slate-100 text-slate-700'}`}>
-                            <input
-                              type="checkbox"
-                              checked={Boolean(selected)}
-                              onChange={() => handleToggleMeetingAttendee(contact)}
-                              className="w-3.5 h-3.5 rounded border-slate-300 text-purple-600"
-                            />
-                            <span className="truncate font-semibold">{contact.name}</span>
-                            <span className="ml-auto text-[10px] text-slate-400 font-mono">{contact.user_id}</span>
-                          </label>
-                        );
-                      })}
-                      {visibleAttendeeContacts.length === 0 && (
-                        <div className="col-span-2 text-xs text-slate-400 py-3 text-center">{t.mtgNoAttendees}</div>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                <button 
-                  type="submit" 
-                  className="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-2.5 rounded-xl text-sm shadow-md transition-all mt-2 cursor-pointer"
-                >
-                  {t.btnConfirmMeeting}
-                </button>
-              </form>
-            </div>
-          </div>
-        )}
-
-        {showMeetingModal && selectedMeeting && (
-          <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl p-6 max-w-4xl w-full shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <span className="text-xs font-mono font-bold text-purple-600 bg-purple-50 px-2.5 py-1 rounded-md border border-purple-200">{selectedMeeting.id}</span>
-                  <h3 className="font-bold text-slate-800 text-2xl mt-1.5">{selectedMeeting.title}</h3>
-                  <div className="text-xs text-slate-500 mt-2 flex items-center gap-4 flex-wrap">
-                    <span className="flex items-center gap-1 font-medium"><Clock className="w-4 h-4 text-purple-500" /> {selectedMeeting.start_time} - {selectedMeeting.end_time} ({selectedMeeting.date})</span>
-                    <span className="flex items-center gap-1 font-medium"><Building className="w-4 h-4 text-purple-500" /> {selectedMeeting.location}</span>
-                    <span className="flex items-center gap-1 font-medium"><User className="w-4 h-4 text-purple-500" /> {t.mtgLeadInput}: <strong>{selectedMeeting.lead || 'N/A'}</strong></span>
-                  </div>
-                </div>
-                <button onClick={() => setShowMeetingModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer"><X className="w-6 h-6" /></button>
-              </div>
-
-              <div className="space-y-6 border-t border-slate-100 pt-5">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                      <CheckSquare className="w-4 h-4 text-indigo-600" /> {t.trackingTitle}
-                    </h4>
-                    <span className="text-xs text-slate-400">
-                      {t.presentCount} <strong className="text-emerald-600">{trackingAttendees.filter(a => a.status === 'present').length}</strong> / {t.absentCount} <strong className="text-rose-600">{trackingAttendees.filter(a => a.status === 'absent').length}</strong>
-                    </span>
-                  </div>
-
-                  <div className="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
-                    <table className="w-full text-xs text-left">
-                      <thead className="bg-slate-100 text-slate-600 uppercase font-semibold border-b border-slate-200">
-                        <tr>
-                          <th className="px-4 py-3 text-center">{t.colAttendance}</th>
-                          <th className="px-4 py-3">{t.colUserId}</th>
-                          <th className="px-4 py-3">{t.colFullName}</th>
-                          <th className="px-4 py-3">{t.colStatusPresent}</th>
-                          <th className="px-4 py-3">{t.colAbsentReason}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-200">
-                        {trackingAttendees.map(att => (
-                          <tr key={att.user_id} className="hover:bg-slate-100/50 transition-colors">
-                            <td className="px-4 py-3 text-center">
-                              <input 
-                                type="checkbox"
-                                checked={att.status === 'present'}
-                                onChange={() => handleToggleAttendance(att.user_id)}
-                                disabled={!canManageSelectedMeeting}
-                                className="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer disabled:cursor-not-allowed"
-                              />
-                            </td>
-                            <td className="px-4 py-3 font-mono font-bold text-slate-800">{att.user_id}</td>
-                            <td className="px-4 py-3 font-semibold text-slate-800">{att.name}</td>
-                            <td className="px-4 py-3">
-                              {att.status === 'present' ? (
-                                <span className="text-emerald-700 font-semibold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 inline-block">🟢 Present</span>
-                              ) : (
-                                <span className="text-rose-700 font-semibold bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200 inline-block">🔴 Absent</span>
-                              )}
-                            </td>
-                            <td className="px-4 py-3">
-                              {att.status === 'absent' ? (
-                                <input 
-                                  type="text"
-                                  value={att.reason || ''}
-                                  onChange={(e) => handleReasonChange(att.user_id, e.target.value)}
-                                  disabled={!canManageSelectedMeeting}
-                                  placeholder="..."
-                                  className="w-full px-2.5 py-1 bg-white border border-rose-200 rounded text-xs focus:outline-none focus:border-rose-400 disabled:bg-slate-100"
-                                />
-                              ) : (
-                                <span className="text-slate-400 italic">-</span>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <div>
-                  <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">{t.mtgSummaryTitle}</h4>
-                  <textarea 
-                    value={summaryInput}
-                    onChange={(e) => setSummaryInput(e.target.value)}
-                    disabled={!canManageSelectedMeeting}
-                    placeholder="..."
-                    className="w-full p-3.5 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-purple-500/20 font-sans leading-relaxed disabled:bg-slate-100"
-                    rows={4}
-                  />
-                </div>
-
-                <div className="pt-2 flex items-center justify-between border-t border-slate-100">
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => handleExportMeetingWord(selectedMeeting.id)}
-                      className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-xl text-xs flex items-center gap-2 shadow-md transition-all cursor-pointer"
-                    >
-                      <Download className="w-4 h-4" /> {t.btnExportWord}
-                    </button>
-                    <button
-                      onClick={() => handleExportMeetingPdf(selectedMeeting.id)}
-                      className="bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 px-4 rounded-xl text-xs flex items-center gap-2 shadow-md transition-all cursor-pointer"
-                    >
-                      <Download className="w-4 h-4" /> PDF
-                    </button>
-                  </div>
-
-                  {canManageSelectedMeeting && (
-                    <button
-                      onClick={handleSaveAllTrackingData}
-                      disabled={isSavingAllTracking}
-                      className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 px-6 rounded-xl text-xs flex items-center gap-2 shadow-md transition-all cursor-pointer"
-                    >
-                      <CheckSquare className="w-4 h-4" />
-                      <span>{isSavingAllTracking ? t.btnSavingTracking : t.btnSaveAllTracking}</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     );
   };
@@ -2662,24 +3182,27 @@ export default function InternalChatbotApp() {
 
     return (
       <div className="flex-1 flex flex-col h-full bg-slate-50 overflow-hidden">
-        <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-6 shadow-sm shrink-0">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setSidebarOpen(true)} className="md:hidden p-1.5"><Menu className="w-5 h-5" /></button>
-            <Mail className="w-5 h-5 text-amber-500" />
-            <h2 className="font-semibold text-slate-800">{t.contactsTitle}</h2>
+        <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-3 sm:px-6 gap-2 shadow-sm shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <button type="button" onClick={() => setSidebarOpen(true)} className="md:hidden p-2 hover:bg-slate-100 rounded-lg text-slate-600 shrink-0 cursor-pointer" aria-label={t.openMenu}><Menu className="w-5 h-5" /></button>
+            <Mail className="w-5 h-5 text-amber-500 shrink-0" />
+            <h2 className="font-semibold text-slate-800 truncate text-sm sm:text-base">{t.contactsTitle}</h2>
           </div>
 
-          <button onClick={toggleLanguage} className="flex items-center gap-1 text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-3 rounded-md border border-slate-200 font-medium cursor-pointer uppercase">
-            <Globe className="w-4 h-4" /> <span>{lang}</span>
-          </button>
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {renderThemeToggleButton()}
+            <button type="button" onClick={toggleLanguage} className="flex items-center gap-1 text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-2.5 sm:px-3 rounded-md border border-slate-200 font-medium cursor-pointer uppercase">
+              <Globe className="w-4 h-4" /> <span>{lang}</span>
+            </button>
+          </div>
         </header>
 
-        <div className="flex-1 overflow-auto p-6 space-y-6">
+        <div className="flex-1 overflow-auto p-3 sm:p-6 space-y-4 sm:space-y-6">
           {currentRole === 'admin' && (
             <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
               <h3 className="font-semibold text-slate-800 mb-4 flex items-center gap-2">
                 <UserPlus className="w-5 h-5 text-amber-600" />
-                <span>{isEditingContact ? 'Edit Email Contact' : 'Add New Email Contact'}</span>
+                <span>{isEditingContact ? t.editContactTitle : t.addContactTitle}</span>
               </h3>
               <form onSubmit={handleSaveContact} className="grid grid-cols-1 md:grid-cols-6 gap-3">
                 <div>
@@ -2700,7 +3223,7 @@ export default function InternalChatbotApp() {
                     type="text" 
                     value={selectedContact.name} 
                     onChange={(e) => setSelectedContact({...selectedContact, name: e.target.value})}
-                    placeholder="Nguyễn Văn C" 
+                    placeholder={t.fullNamePlaceholder} 
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20" 
                   />
                 </div>
@@ -2737,18 +3260,18 @@ export default function InternalChatbotApp() {
                     type="text" 
                     value={selectedContact.position} 
                     onChange={(e) => setSelectedContact({...selectedContact, position: e.target.value})}
-                    placeholder="Senior Specialist" 
+                    placeholder={t.positionPlaceholder} 
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20" 
                   />
                 </div>
 
                 <div className="flex items-end gap-2">
-                  <button type="submit" className="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-medium py-2 px-3 rounded-lg transition-colors text-sm shadow-sm cursor-pointer">
-                    {isEditingContact ? 'Save' : 'Add Email'}
+                  <button type="submit" className="flex-1 bg-[#1456F0] hover:bg-[#0F46C8] text-white font-medium py-2 px-3 rounded-lg transition-colors text-sm cursor-pointer">
+                    {isEditingContact ? t.save : t.addEmailBtn}
                   </button>
                   {isEditingContact && (
                     <button type="button" onClick={() => { setIsEditingContact(false); setSelectedContact({ user_id: '', name: '', email: '', department: 'Kỹ thuật (IT)', position: '' }); }} className="bg-slate-200 text-slate-700 py-2 px-2 rounded-lg text-sm cursor-pointer">
-                      Cancel
+                      {t.cancel}
                     </button>
                   )}
                 </div>
@@ -2768,7 +3291,7 @@ export default function InternalChatbotApp() {
                   className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all shadow-sm"
                 />
               </div>
-              <div className="text-xs text-slate-500 font-medium">Found {filteredContacts.length} emails</div>
+              <div className="text-xs text-slate-500 font-medium">{t.foundEmailsText.replace('{count}', filteredContacts.length)}</div>
             </div>
 
             <div className="overflow-x-auto">
@@ -2806,13 +3329,13 @@ export default function InternalChatbotApp() {
                             onClick={() => { setSelectedContact(item); setIsEditingContact(true); }}
                             className="text-xs font-medium bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-600 px-2.5 py-1 rounded-md border border-slate-200 cursor-pointer"
                           >
-                            Edit
+                            {t.edit}
                           </button>
                           <button 
                             onClick={() => handleDeleteContact(item.user_id)}
                             className="text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 px-2.5 py-1 rounded-md border border-rose-200 cursor-pointer"
                           >
-                            Delete
+                            {t.delete}
                           </button>
                         </td>
                       )}
@@ -2835,40 +3358,43 @@ export default function InternalChatbotApp() {
 
     return (
       <div className="flex-1 flex flex-col h-full bg-slate-50 overflow-hidden">
-        <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-6 shadow-sm shrink-0">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setSidebarOpen(true)} className="md:hidden p-1.5"><Menu className="w-5 h-5" /></button>
-            <Shield className="w-5 h-5 text-rose-500" />
-            <h2 className="font-semibold text-slate-800">{t.adminContactsTitle}</h2>
+        <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-3 sm:px-6 gap-2 shadow-sm shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <button type="button" onClick={() => setSidebarOpen(true)} className="md:hidden p-2 hover:bg-slate-100 rounded-lg text-slate-600 shrink-0 cursor-pointer" aria-label={t.openMenu}><Menu className="w-5 h-5" /></button>
+            <Shield className="w-5 h-5 text-rose-500 shrink-0" />
+            <h2 className="font-semibold text-slate-800 truncate text-sm sm:text-base">{t.adminContactsTitle}</h2>
           </div>
 
-          <button onClick={toggleLanguage} className="flex items-center gap-1 text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-3 rounded-md border border-slate-200 font-medium cursor-pointer uppercase">
-            <Globe className="w-4 h-4" /> <span>{lang}</span>
-          </button>
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {renderThemeToggleButton()}
+            <button type="button" onClick={toggleLanguage} className="flex items-center gap-1 text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-2.5 sm:px-3 rounded-md border border-slate-200 font-medium cursor-pointer uppercase">
+              <Globe className="w-4 h-4" /> <span>{lang}</span>
+            </button>
+          </div>
         </header>
 
-        <div className="flex-1 overflow-auto p-6 space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Emails</div>
-              <div className="text-2xl font-bold text-slate-800 mt-1">{contacts.length} <span className="text-sm font-normal text-slate-400">accounts</span></div>
+        <div className="flex-1 overflow-auto p-3 sm:p-6 space-y-4">
+          <div className="bg-white rounded-xl border border-slate-200 grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-slate-200">
+            <div className="p-4">
+              <div className="text-xs font-medium text-slate-500">{t.statTotalEmails}</div>
+              <div className="text-xl font-bold text-slate-800 mt-0.5 tabular-nums">{contacts.length}</div>
             </div>
 
             {Object.entries(deptStats).map(([dept, count]) => (
-              <div key={dept} className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{dept}</div>
-                <div className="text-2xl font-bold text-indigo-600 mt-1">{count} <span className="text-sm font-normal text-slate-400">emails</span></div>
+              <div key={dept} className="p-4">
+                <div className="text-xs font-medium text-slate-500 truncate">{dept}</div>
+                <div className="text-xl font-bold text-[#1456F0] mt-0.5 tabular-nums">{count}</div>
               </div>
             ))}
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-              <h3 className="font-bold text-slate-800 text-sm flex items-center gap-2">
-                <Mail className="w-4 h-4 text-indigo-600" /> CSDL Email All Employees
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div className="p-4 border-b border-slate-200 flex items-center justify-between gap-2">
+              <h3 className="font-semibold text-slate-800 text-sm flex items-center gap-2">
+                <Mail className="w-4 h-4 text-[#1456F0]" /> {t.companyEmailList}
               </h3>
-              <span className="text-xs text-emerald-600 font-semibold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                ● 100% Encrypted Engine
+              <span className="text-xs text-slate-600 font-medium bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">
+                {t.localJsonStorage}
               </span>
             </div>
 
@@ -2897,13 +3423,13 @@ export default function InternalChatbotApp() {
                           onClick={() => { setSelectedContact(item); setIsEditingContact(true); setView('contacts'); }}
                           className="text-xs font-medium bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-600 px-3 py-1.5 rounded-md border border-slate-200 cursor-pointer"
                         >
-                          Update
+                          {t.update}
                         </button>
                         <button 
                           onClick={() => handleDeleteContact(item.user_id)}
                           className="text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 px-3 py-1.5 rounded-md border border-rose-200 cursor-pointer"
                         >
-                          Delete
+                          {t.delete}
                         </button>
                       </td>
                     </tr>
@@ -2918,58 +3444,171 @@ export default function InternalChatbotApp() {
   };
 
   const renderBrandingView = () => (
-    <div className="flex-1 flex flex-col h-full bg-slate-50 overflow-hidden">
-      <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-6 shadow-sm shrink-0">
-        <div className="flex items-center gap-3">
-          <Settings className="w-5 h-5 text-indigo-600" />
-          <h2 className="font-semibold text-slate-800">Cài đặt Nhận diện Thương hiệu</h2>
+    <div className="flex-1 flex flex-col h-full bg-[#F5F6F7] overflow-hidden">
+      <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-3 sm:px-6 gap-2 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <button type="button" onClick={() => setSidebarOpen(true)} className="md:hidden p-2 hover:bg-slate-100 rounded-lg text-slate-600 shrink-0 cursor-pointer" aria-label={t.openMenu}><Menu className="w-5 h-5" /></button>
+          <Settings className="w-5 h-5 text-[#1456F0] shrink-0" />
+          <h2 className="font-semibold text-slate-800 truncate text-sm sm:text-base">{t.brandingSettings}</h2>
+        </div>
+
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {renderThemeToggleButton()}
+          <button type="button" onClick={toggleLanguage} className="flex items-center gap-1 text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-2.5 rounded-lg border border-slate-200 font-medium cursor-pointer uppercase">
+            <Globe className="w-4 h-4" /> <span>{lang}</span>
+          </button>
         </div>
       </header>
 
-      <div className="flex-1 overflow-auto p-6">
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm max-w-5xl">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="flex-1 overflow-auto p-3 sm:p-6">
+        <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 max-w-5xl">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Tên doanh nghiệp</label>
-              <input type="text" value={branding.companyName} onChange={(e) => setBranding(prev => ({ ...prev, companyName: e.target.value }))} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              <label className="block text-sm font-medium text-slate-700 mb-1">{t.brandingCompanyName}</label>
+              <input type="text" value={branding.companyName} onChange={(e) => setBranding(prev => ({ ...prev, companyName: e.target.value }))} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25" />
             </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">URL Logo</label>
-              <div className="flex gap-2">
-                <input type="text" placeholder="https://example.com/logo.png" value={branding.logoUrl} onChange={(e) => setBranding(prev => ({ ...prev, logoUrl: e.target.value }))} className="flex-1 min-w-0 px-3 py-2 border border-slate-300 rounded-lg text-sm" />
-                <label className="cursor-pointer bg-indigo-50 hover:bg-indigo-100 text-indigo-600 font-medium px-3 py-2 rounded-lg text-sm shrink-0 flex items-center border border-indigo-200">
-                  Tải từ máy
+            <div className="min-w-0">
+              <label className="block text-sm font-medium text-slate-700 mb-1">{t.brandingLogoUrl}</label>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  placeholder="https://example.com/logo.png"
+                  value={branding.logoUrl}
+                  onChange={(e) => setBranding(prev => ({
+                    ...prev,
+                    logoUrl: e.target.value,
+                    logoTransform: { x: 0, y: 0, zoom: 1, rotation: 0 }
+                  }))}
+                  className="flex-1 min-w-[140px] px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
+                />
+                <label className="cursor-pointer bg-lark-50 hover:bg-lark-100 text-[#1456F0] font-medium px-3 py-2 rounded-lg text-sm shrink-0 flex items-center border border-[#B9D0FB] whitespace-nowrap">
+                  {t.brandingUploadFromDevice}
                   <input type="file" accept="image/*" className="hidden" onChange={(e) => handleBrandingAssetUpload(e, 'logoUrl')} />
                 </label>
+                <button
+                  type="button"
+                  disabled={!branding.logoUrl}
+                  onClick={() => setShowLogoCropModal(true)}
+                  className="cursor-pointer bg-white hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed text-slate-700 font-medium px-3 py-2 rounded-lg text-sm shrink-0 flex items-center gap-1.5 border border-slate-300 whitespace-nowrap"
+                  title={t.brandingEditCropTooltip}
+                >
+                  <Scissors className="w-4 h-4 text-[#1456F0]" />
+                  <span>{t.brandingEditCropBtn}</span>
+                </button>
               </div>
             </div>
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-slate-700 mb-1">URL Watermark nền</label>
-              <div className="flex gap-2">
-                <input type="text" placeholder="https://example.com/watermark.png" value={branding.bgWatermarkUrl} onChange={(e) => setBranding(prev => ({ ...prev, bgWatermarkUrl: e.target.value }))} className="flex-1 min-w-0 px-3 py-2 border border-slate-300 rounded-lg text-sm" />
-                <label className="cursor-pointer bg-indigo-50 hover:bg-indigo-100 text-indigo-600 font-medium px-3 py-2 rounded-lg text-sm shrink-0 flex items-center border border-indigo-200">
-                  Tải từ máy
+              <label className="block text-sm font-medium text-slate-700 mb-1">{t.brandingWatermarkUrl}</label>
+              <div className="flex flex-wrap sm:flex-nowrap gap-2">
+                <input type="text" placeholder="https://example.com/watermark.png" value={branding.bgWatermarkUrl} onChange={(e) => setBranding(prev => ({ ...prev, bgWatermarkUrl: e.target.value }))} className="flex-1 min-w-[180px] px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25" />
+                <label className="cursor-pointer bg-lark-50 hover:bg-lark-100 text-[#1456F0] font-medium px-3 py-2 rounded-lg text-sm shrink-0 flex items-center border border-[#B9D0FB]">
+                  {t.brandingUploadFromDevice}
                   <input type="file" accept="image/*" className="hidden" onChange={(e) => handleBrandingAssetUpload(e, 'bgWatermarkUrl')} />
                 </label>
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Màu thanh sidebar trái</label>
-              <div className="flex gap-2">
-                <input type="color" value={branding.leftSidebarColor} onChange={(e) => setBranding(prev => ({ ...prev, leftSidebarColor: e.target.value }))} className="h-10 w-14 rounded border border-slate-300 bg-white p-1 cursor-pointer" />
-                <input type="text" value={branding.leftSidebarColor} onChange={(e) => setBranding(prev => ({ ...prev, leftSidebarColor: e.target.value }))} className="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono" />
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                {t.brandingWatermarkOpacity} ({Math.round(branding.watermarkOpacity * 100)}%)
+              </label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="range"
+                  min="0.05"
+                  max="0.85"
+                  step="0.05"
+                  value={branding.watermarkOpacity}
+                  onChange={(e) => setBranding(prev => ({ ...prev, watermarkOpacity: parseFloat(e.target.value) }))}
+                  className="flex-1 accent-[#1456F0] cursor-pointer"
+                />
+                <span className="text-xs font-mono text-slate-600 w-10 text-right tabular-nums">
+                  {Math.round(branding.watermarkOpacity * 100)}%
+                </span>
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Màu thanh sidebar phải</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">{t.brandingWatermarkFit}</label>
+              <select
+                value={branding.watermarkFit}
+                onChange={(e) => setBranding(prev => ({ ...prev, watermarkFit: e.target.value }))}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+              >
+                <option value="cover">{t.brandingFitCover}</option>
+                <option value="contain">{t.brandingFitContain}</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">{t.brandingSidebarColor}</label>
               <div className="flex gap-2">
-                <input type="color" value={branding.rightSidebarColor} onChange={(e) => setBranding(prev => ({ ...prev, rightSidebarColor: e.target.value }))} className="h-10 w-14 rounded border border-slate-300 bg-white p-1 cursor-pointer" />
-                <input type="text" value={branding.rightSidebarColor} onChange={(e) => setBranding(prev => ({ ...prev, rightSidebarColor: e.target.value }))} className="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono" />
+                <input type="color" value={branding.leftSidebarColor} onChange={(e) => setBranding(prev => ({ ...prev, leftSidebarColor: e.target.value }))} className="h-10 w-14 rounded border border-slate-300 bg-white p-1 cursor-pointer shrink-0" />
+                <input type="text" value={branding.leftSidebarColor} onChange={(e) => setBranding(prev => ({ ...prev, leftSidebarColor: e.target.value }))} className="flex-1 min-w-0 px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono" />
+              </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">{t.brandingRightSidebarColor}</label>
+              <div className="flex gap-2">
+                <input type="color" value={branding.rightSidebarColor} onChange={(e) => setBranding(prev => ({ ...prev, rightSidebarColor: e.target.value }))} className="h-10 w-14 rounded border border-slate-300 bg-white p-1 cursor-pointer shrink-0" />
+                <input type="text" value={branding.rightSidebarColor} onChange={(e) => setBranding(prev => ({ ...prev, rightSidebarColor: e.target.value }))} className="flex-1 min-w-0 px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono" />
               </div>
             </div>
           </div>
-          <button type="button" onClick={handleSaveBranding} className="mt-5 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 cursor-pointer">
-            Lưu Cấu hình Thương hiệu
+
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="rounded-xl border border-slate-200 overflow-hidden">
+              <div className="px-3 py-2 text-xs font-medium text-slate-600 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <span>{t.brandingPreviewSidebar}</span>
+                {branding.logoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setShowLogoCropModal(true)}
+                    className="text-[#1456F0] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
+                  >
+                    <Scissors className="w-3.5 h-3.5" /> {t.brandingAdjustCrop}
+                  </button>
+                )}
+              </div>
+              <div className="p-4 flex items-center gap-3 text-white font-semibold text-base" style={{ backgroundColor: branding.leftSidebarColor }}>
+                {branding.logoUrl ? (
+                  <div className="w-10 h-10 shrink-0 rounded-full overflow-hidden bg-white logo-surface-white ring-2 ring-white/15">
+                    <img src={branding.logoUrl} alt={t.brandingPreviewSidebar} style={getLogoImageStyle()} className="w-full h-full object-cover object-center block" />
+                  </div>
+                ) : (
+                  <Bot className="w-6 h-6 shrink-0 text-[#3370FF]" />
+                )}
+                <span className="truncate">{branding.companyName || t.appTitle}</span>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 overflow-hidden">
+              <div className="px-3 py-2 text-xs font-medium text-slate-600 bg-slate-50 border-b border-slate-200">
+                {t.brandingPreviewWatermark} ({Math.round(branding.watermarkOpacity * 100)}%)
+              </div>
+              <div className="relative h-24 bg-[#F5F6F7] flex items-center justify-center overflow-hidden">
+                {branding.bgWatermarkUrl ? (
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <img
+                      src={branding.bgWatermarkUrl}
+                      alt={t.brandingPreviewWatermark}
+                      className={
+                        branding.watermarkFit === 'contain'
+                          ? 'max-w-[80%] max-h-[80%] w-auto h-auto object-contain select-none'
+                          : 'w-full h-full object-cover object-center select-none'
+                      }
+                      style={{ opacity: branding.watermarkOpacity }}
+                    />
+                  </div>
+                ) : (
+                  <span className="text-xs text-slate-400">{t.brandingNoWatermark}</span>
+                )}
+                <div className="relative z-10 px-3 py-1.5 rounded-lg bg-white/95 border border-slate-200 text-xs text-slate-700">
+                  {t.brandingSampleMessage}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" onClick={handleSaveBranding} className="mt-5 px-4 py-2 bg-[#1456F0] text-white rounded-lg text-sm font-medium hover:bg-[#0F46C8] transition-colors cursor-pointer">
+            {t.brandingSaveBtn}
           </button>
         </div>
       </div>
@@ -2978,23 +3617,26 @@ export default function InternalChatbotApp() {
 
   const renderUserManagementView = () => (
     <div className="flex-1 flex flex-col h-full bg-slate-50 overflow-hidden">
-      <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-6 shadow-sm shrink-0">
-        <div className="flex items-center gap-3">
-          <button onClick={() => setSidebarOpen(true)} className="md:hidden p-1.5"><Menu className="w-5 h-5" /></button>
-          <Users className="w-5 h-5 text-indigo-500" />
-          <h2 className="font-semibold text-slate-800">{t.userTableTitle}</h2>
+      <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-3 sm:px-6 gap-2 shadow-sm shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <button type="button" onClick={() => setSidebarOpen(true)} className="md:hidden p-2 hover:bg-slate-100 rounded-lg text-slate-600 shrink-0 cursor-pointer" aria-label={t.openMenu}><Menu className="w-5 h-5" /></button>
+          <Users className="w-5 h-5 text-indigo-500 shrink-0" />
+          <h2 className="font-semibold text-slate-800 truncate text-sm sm:text-base">{t.userTableTitle}</h2>
         </div>
 
-        <button onClick={toggleLanguage} className="flex items-center gap-1 text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-3 rounded-md border border-slate-200 font-medium cursor-pointer uppercase">
-          <Globe className="w-4 h-4" /> <span>{lang}</span>
-        </button>
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          {renderThemeToggleButton()}
+          <button type="button" onClick={toggleLanguage} className="flex items-center gap-1 text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-2.5 sm:px-3 rounded-md border border-slate-200 font-medium cursor-pointer uppercase">
+            <Globe className="w-4 h-4" /> <span>{lang}</span>
+          </button>
+        </div>
       </header>
 
-      <div className="flex-1 overflow-auto p-6 space-y-6">
+      <div className="flex-1 overflow-auto p-3 sm:p-6 space-y-4 sm:space-y-6">
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <h3 className="font-semibold text-slate-800 mb-4 flex items-center gap-2">
             <UserPlus className="w-5 h-5 text-indigo-600" />
-            <span>{isEditingUser ? 'Edit Employee Details' : 'Add New User ID'}</span>
+            <span>{isEditingUser ? t.editUserTitle : t.addUserTitle}</span>
           </h3>
           <form onSubmit={handleSaveUser} className="grid grid-cols-1 md:grid-cols-6 gap-3">
             <div>
@@ -3015,20 +3657,20 @@ export default function InternalChatbotApp() {
                 type="text" 
                 value={selectedUser.name} 
                 onChange={(e) => setSelectedUser({...selectedUser, name: e.target.value})}
-                placeholder="Nguyễn Văn C" 
+                placeholder={t.fullNamePlaceholder} 
                 className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20" 
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">Role (RBAC)</label>
+              <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.roleRbacLabel}</label>
               <select 
                 value={selectedUser.role} 
                 onChange={(e) => setSelectedUser({...selectedUser, role: e.target.value})}
                 className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 bg-white"
               >
                 {ROLES.map(r => (
-                  <option key={r.id} value={r.id}>{lang === 'vi' ? r.labelVi : r.labelEn}</option>
+                  <option key={r.id} value={r.id}>{r.labelVi}</option>
                 ))}
               </select>
             </div>
@@ -3045,24 +3687,24 @@ export default function InternalChatbotApp() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">Status</label>
+              <label className="block text-xs font-medium text-slate-600 mb-1">{t.colStatusPresent}</label>
               <select 
                 value={selectedUser.is_active ? 'active' : 'inactive'} 
                 onChange={(e) => setSelectedUser({...selectedUser, is_active: e.target.value === 'active'})}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 font-medium"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25 font-medium"
               >
-                <option value="active">🟢 Active</option>
-                <option value="inactive">🔴 Inactive</option>
+                <option value="active">{t.statusActive}</option>
+                <option value="inactive">{t.statusInactive}</option>
               </select>
             </div>
 
             <div className="flex items-end gap-2">
-              <button type="submit" className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-3 rounded-lg transition-colors text-sm shadow-sm cursor-pointer">
-                {isEditingUser ? 'Save' : 'Add'}
+              <button type="submit" className="flex-1 bg-[#1456F0] hover:bg-[#0F46C8] text-white font-medium py-2 px-3 rounded-lg transition-colors text-sm cursor-pointer">
+                {isEditingUser ? t.save : t.add}
               </button>
               {isEditingUser && (
-                <button type="button" onClick={() => { setIsEditingUser(false); setSelectedUser({ user_id: '', name: '', role: 'hr', password: '', is_active: true }); }} className="bg-slate-200 text-slate-700 py-2 px-2 rounded-lg text-sm cursor-pointer">
-                  Cancel
+                <button type="button" onClick={() => { setIsEditingUser(false); setSelectedUser({ user_id: '', name: '', role: 'hr', password: '', is_active: true }); }} className="bg-slate-200 text-slate-700 py-2 px-2.5 rounded-lg text-sm cursor-pointer">
+                  {t.cancel}
                 </button>
               )}
             </div>
@@ -3094,16 +3736,16 @@ export default function InternalChatbotApp() {
                     <td className="px-6 py-4">
                       <button
                         onClick={() => handleToggleUserStatus(u)}
-                        title="Toggle Status"
+                        title={t.toggleStatusTooltip}
                         className="focus:outline-none cursor-pointer"
                       >
                         {u.is_active ? (
                           <span className="inline-flex items-center gap-1 text-xs text-emerald-700 font-medium bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-full border border-emerald-200 transition-colors">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> {t.statusActive}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-xs text-rose-700 font-medium bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-full border border-rose-200 transition-colors">
-                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Inactive
+                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span> {t.statusInactive}
                           </span>
                         )}
                       </button>
@@ -3113,7 +3755,7 @@ export default function InternalChatbotApp() {
                         onClick={() => { setSelectedUser({...u, password: ''}); setIsEditingUser(true); }}
                         className="text-xs font-medium bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 px-3 py-1.5 rounded-md border border-slate-200 transition-colors cursor-pointer"
                       >
-                        Edit
+                        {t.edit}
                       </button>
                     </td>
                   </tr>
@@ -3127,28 +3769,30 @@ export default function InternalChatbotApp() {
   );
 
   return (
-    <div className="flex h-screen w-full bg-slate-100 font-sans overflow-hidden">
-      {sidebarOpen && <div className="fixed inset-0 bg-slate-900/50 z-40 md:hidden" onClick={() => setSidebarOpen(false)} />}
+    <div className="flex flex-col md:flex-row h-[100dvh] w-full bg-[#F5F6F7] font-sans overflow-hidden">
+      {sidebarOpen && <div className="fixed inset-0 bg-slate-900/60 z-40 md:hidden backdrop-blur-[1px]" onClick={() => setSidebarOpen(false)} />}
       {renderSidebar()}
       
       {/* KHUNG NỘI DUNG CHÍNH (Áp dụng Background Watermark mờ) */}
       <main 
-        className="flex-1 overflow-y-auto relative bg-slate-50"
+        className="flex-1 min-h-0 overflow-y-auto relative bg-[#F5F6F7]"
       >
         {branding.bgWatermarkUrl && (
-          <div className="absolute inset-0 pointer-events-none z-0 flex items-center justify-center overflow-hidden">
+          <div className={`absolute inset-0 pointer-events-none z-0 flex items-center justify-center overflow-hidden ${branding.watermarkFit === 'contain' ? 'pt-14 pb-28 px-8' : ''}`}>
             <img
               src={branding.bgWatermarkUrl}
-              alt="Watermark nền"
-              className="w-full h-full object-cover select-none"
-              style={{ opacity: 0.03 }}
+              alt={t.brandingPreviewWatermark}
+              className={
+                branding.watermarkFit === 'contain'
+                  ? 'max-w-[75%] max-h-[80%] w-auto h-auto object-contain select-none'
+                  : 'w-full h-full object-cover object-center select-none'
+              }
+              style={{ opacity: branding.watermarkOpacity }}
             />
           </div>
         )}
 
-        {/* Lớp phủ làm watermark chìm trong nền mà không che nội dung */}
-        <div className={`relative z-10 h-full w-full overflow-hidden ${view === 'chat' ? 'p-0' : 'p-6'}`}>
-          
+        <div className="relative z-10 h-full w-full overflow-hidden">
           {view === 'chat' && renderChatArea()}
           {view === 'database' && renderDatabaseView()}
           {view === 'tasks' && renderTasksView()}
@@ -3157,69 +3801,160 @@ export default function InternalChatbotApp() {
           {view === 'admin-contacts' && renderAdminContactsView()}
           {view === 'users' && renderUserManagementView()}
           {view === 'branding' && renderBrandingView()}
-
         </div>
       </main>
 
-      {/* RIGHT QUICK-ACCESS SIDEBAR */}
-      <aside className="w-16 border-l border-slate-200 flex flex-col items-center py-5 gap-4 shadow-sm z-20 shrink-0" style={{ backgroundColor: branding.rightSidebarColor }}>
-        {isLoggedIn && (
-          <>
+      {/* THANH TRUY CẬP NHANH BÊN PHẢI (DESKTOP) */}
+      <aside
+        aria-label={t.rightQuickAccessLabel}
+        style={
+          darkMode && (!branding.rightSidebarColor || branding.rightSidebarColor.toLowerCase() === '#ffffff')
+            ? undefined
+            : { backgroundColor: branding.rightSidebarColor || '#ffffff' }
+        }
+        className="hidden md:flex w-14 shrink-0 bg-white border-l border-slate-200 flex-col items-center py-3 gap-2 z-20"
+      >
+        <button
+          type="button"
+          onClick={() => setIsNotificationSidebarOpen(open => !open)}
+          title={t.notificationsTitle}
+          aria-label={t.notificationsTitle}
+          aria-expanded={isNotificationSidebarOpen}
+          className={`relative w-10 h-10 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
+            isNotificationSidebarOpen
+              ? 'bg-lark-50 text-[#1456F0] border-[#B9D0FB] shadow-xs'
+              : 'bg-slate-50/70 hover:bg-slate-100 text-slate-600 border-slate-200'
+          }`}
+        >
+          <Bell className="w-5 h-5" />
+          {unreadNotificationCount > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[10px] font-semibold rounded-full flex items-center justify-center tabular-nums leading-none">
+              {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
+            </span>
+          )}
+        </button>
+
+        <div className="w-8 border-t border-slate-200 my-0.5" />
+
+        <button
+          type="button"
+          onClick={() => navigateToView('tasks')}
+          title={t.tasks}
+          aria-label={t.tasks}
+          className={`relative w-10 h-10 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
+            view === 'tasks'
+              ? 'bg-lark-50 text-[#1456F0] border-[#B9D0FB] shadow-xs'
+              : 'bg-slate-50/70 hover:bg-slate-100 text-slate-600 border-slate-200'
+          }`}
+        >
+          <CheckSquare className="w-5 h-5" />
+          {unreadCountFor('task') > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[10px] font-semibold rounded-full flex items-center justify-center tabular-nums leading-none">
+              {unreadCountFor('task') > 99 ? '99+' : unreadCountFor('task')}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigateToView('meetings')}
+          title={t.meetings}
+          aria-label={t.meetings}
+          className={`relative w-10 h-10 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
+            view === 'meetings'
+              ? 'bg-lark-50 text-[#1456F0] border-[#B9D0FB] shadow-xs'
+              : 'bg-slate-50/70 hover:bg-slate-100 text-slate-600 border-slate-200'
+          }`}
+        >
+          <CalendarIcon className="w-5 h-5" />
+          {unreadCountFor('meeting') > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-[#1456F0] text-white text-[10px] font-semibold rounded-full flex items-center justify-center tabular-nums leading-none">
+              {unreadCountFor('meeting') > 99 ? '99+' : unreadCountFor('meeting')}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigateToView('database')}
+          title={t.database}
+          aria-label={t.database}
+          className={`relative w-10 h-10 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
+            view === 'database'
+              ? 'bg-lark-50 text-[#1456F0] border-[#B9D0FB] shadow-xs'
+              : 'bg-slate-50/70 hover:bg-slate-100 text-slate-600 border-slate-200'
+          }`}
+        >
+          <Database className="w-5 h-5" />
+          {unreadCountFor('document') > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[10px] font-semibold rounded-full flex items-center justify-center tabular-nums leading-none">
+              {unreadCountFor('document') > 99 ? '99+' : unreadCountFor('document')}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigateToView('contacts')}
+          title={t.contacts}
+          aria-label={t.contacts}
+          className={`relative w-10 h-10 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
+            view === 'contacts'
+              ? 'bg-lark-50 text-[#1456F0] border-[#B9D0FB] shadow-xs'
+              : 'bg-slate-50/70 hover:bg-slate-100 text-slate-600 border-slate-200'
+          }`}
+        >
+          <Mail className="w-5 h-5" />
+          {unreadCountFor('employee') > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[10px] font-semibold rounded-full flex items-center justify-center tabular-nums leading-none">
+              {unreadCountFor('employee') > 99 ? '99+' : unreadCountFor('employee')}
+            </span>
+          )}
+        </button>
+
+        <div className="mt-auto flex flex-col items-center gap-2 pt-2 border-t border-slate-200 w-9">
+          <button
+            type="button"
+            onClick={() => navigateToView('chat')}
+            title={t.navChat}
+            aria-label={t.navChat}
+            className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
+              view === 'chat'
+                ? 'bg-lark-50 text-[#1456F0] border-[#B9D0FB] shadow-xs'
+                : 'bg-slate-50/70 hover:bg-slate-100 text-slate-600 border-slate-200'
+            }`}
+          >
+            <MessageSquare className="w-5 h-5" />
+          </button>
+
+          {currentRole === 'admin' && (
             <button
-              onClick={() => setIsNotificationSidebarOpen(open => !open)}
-              className={`relative p-3 rounded-xl transition-all ${isNotificationSidebarOpen ? 'bg-indigo-50 text-indigo-600' : 'text-slate-600 hover:text-indigo-600 hover:bg-slate-100'}`}
-              title={lang === 'vi' ? 'Thông báo' : lang === 'de' ? 'Benachrichtigungen' : 'Notifications'}
-              aria-label="Notifications"
-              aria-expanded={isNotificationSidebarOpen}
+              type="button"
+              onClick={() => setShowUploadModal(true)}
+              title={t.uploadBtn}
+              aria-label={t.uploadBtn}
+              className="w-10 h-10 rounded-xl border border-[#B9D0FB] bg-lark-50 hover:bg-lark-100 text-[#1456F0] flex items-center justify-center transition-colors cursor-pointer"
             >
-              <Bell className="w-6 h-6" />
-              {renderNotificationBadge(unreadNotificationCount)}
+              <Upload className="w-4 h-4" />
             </button>
-            <div className="w-8 border-t border-slate-200" />
-            <button
-              onClick={() => setView('tasks')}
-              className="relative p-3 text-slate-600 hover:text-indigo-600 hover:bg-slate-100 rounded-xl transition-all"
-              title={lang === 'vi' ? 'Công việc được giao' : 'Assigned tasks'}
-            >
-              <CheckSquare className="w-6 h-6" />
-              {renderNotificationBadge(unreadCountFor('task'), 'absolute top-0 right-0')}
-            </button>
-            <button
-              onClick={() => setView('meetings')}
-              className="relative p-3 text-slate-600 hover:text-indigo-600 hover:bg-slate-100 rounded-xl transition-all"
-              title={lang === 'vi' ? 'Lịch cuộc họp' : 'Meeting calendar'}
-            >
-              <CalendarIcon className="w-6 h-6" />
-              {renderNotificationBadge(unreadCountFor('meeting'), 'absolute top-0 right-0')}
-            </button>
-            <button
-              onClick={() => setView('database')}
-              className="relative p-3 text-slate-600 hover:text-indigo-600 hover:bg-slate-100 rounded-xl transition-all"
-              title={lang === 'vi' ? 'Cơ sở dữ liệu & file mới' : 'Database and new files'}
-            >
-              <Database className="w-6 h-6" />
-              {renderNotificationBadge(unreadCountFor('document'), 'absolute top-0 right-0')}
-            </button>
-          </>
-        )}
+          )}
+        </div>
       </aside>
 
       {isLoggedIn && isNotificationSidebarOpen && (
         <>
           <button
             type="button"
-            className="fixed inset-0 z-30 bg-slate-900/10 cursor-default"
-            aria-label="Close notifications"
+            className="fixed inset-0 z-30 bg-slate-900/15 cursor-default"
+            aria-label={t.notificationsClose}
             onClick={() => setIsNotificationSidebarOpen(false)}
           />
-          <aside className="fixed top-0 right-16 bottom-0 z-40 w-80 max-w-[calc(100vw-4rem)] bg-white border-l border-slate-200 shadow-2xl flex flex-col">
-            <header className="px-4 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
+          <aside className="fixed top-0 right-0 md:right-14 bottom-0 z-40 w-80 max-w-[calc(100vw-3.5rem)] bg-white border-l border-slate-200 shadow-2xl flex flex-col">
+            <header className="px-4 py-3.5 border-b border-slate-200 flex items-start justify-between gap-3">
               <div>
-                <h2 className="font-bold text-slate-800">
-                  {lang === 'vi' ? 'Thông báo' : lang === 'de' ? 'Benachrichtigungen' : 'Notifications'}
-                </h2>
-                <p className="text-xs text-slate-500 mt-1">
-                  {unreadNotificationCount} {lang === 'vi' ? 'chưa đọc' : lang === 'de' ? 'ungelesen' : 'unread'}
+                <h2 className="font-bold text-slate-800 text-sm">{t.notificationsTitle}</h2>
+                <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+                  {unreadNotificationCount} {t.notificationsUnread}
                 </p>
               </div>
               <div className="flex items-center gap-1">
@@ -3231,27 +3966,27 @@ export default function InternalChatbotApp() {
                       await markNotificationRead();
                     } catch (error) {
                       console.error('Unable to mark all notifications as read:', error);
-                      setNotificationError(lang === 'vi' ? 'Không thể cập nhật thông báo.' : 'Unable to update notifications.');
+                      setNotificationError(t.notificationsUpdateError);
                     }
                   }}
-                  className="p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
-                  title={lang === 'vi' ? 'Đánh dấu tất cả đã đọc' : 'Mark all as read'}
-                  aria-label="Mark all notifications as read"
+                  className="p-2 text-slate-500 hover:text-[#1456F0] hover:bg-lark-50 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  title={t.notificationsMarkAllRead}
+                  aria-label={t.notificationsMarkAllRead}
                 >
                   <Check className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsNotificationSidebarOpen(false)}
-                  className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg"
-                  aria-label="Close notifications"
+                  className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer"
+                  aria-label={t.notificationsClose}
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </header>
             {notificationError && (
-              <div className="px-4 py-2 text-xs text-rose-700 bg-rose-50 border-b border-rose-100">
+              <div className="px-4 py-2 text-xs text-rose-700 bg-rose-50 border-b border-rose-200">
                 {notificationError}
               </div>
             )}
@@ -3259,33 +3994,33 @@ export default function InternalChatbotApp() {
               {notifications.map(notification => (
                 <div
                   key={notification.id}
-                  className={`w-full px-4 py-3.5 border-b border-slate-100 flex gap-2 items-start transition-colors ${notification.is_read ? 'bg-white' : 'bg-indigo-50/60'}`}
+                  className={`w-full px-4 py-3 border-b border-slate-100 flex gap-2 items-start transition-colors ${notification.is_read ? 'bg-white' : 'bg-lark-50'}`}
                 >
                   <button
                     type="button"
                     onClick={() => handleNotificationClick(notification)}
-                    className="min-w-0 flex-1 text-left flex gap-3 hover:bg-slate-50"
+                    className="min-w-0 flex-1 text-left flex gap-3 hover:opacity-90 cursor-pointer"
                   >
-                    <span className={`mt-0.5 shrink-0 w-9 h-9 rounded-full flex items-center justify-center ${notification.type === 'meeting' ? 'bg-purple-100 text-purple-700' : notification.type === 'task' ? 'bg-emerald-100 text-emerald-700' : notification.type === 'employee' ? 'bg-indigo-100 text-indigo-700' : 'bg-blue-100 text-blue-700'}`}>
+                    <span className="mt-0.5 shrink-0 w-8 h-8 rounded-lg flex items-center justify-center bg-slate-100 text-[#1456F0] border border-slate-200">
                       {getNotificationIcon(notification.type)}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                        <span className="text-[11px] font-semibold text-slate-500">
                           {getNotificationTypeLabel(notification.type)}
                         </span>
-                        {!notification.is_read && <span className="w-2 h-2 shrink-0 rounded-full bg-indigo-600" />}
+                        {!notification.is_read && <span className="w-2 h-2 shrink-0 rounded-full bg-[#1456F0]" />}
                       </span>
-                      <span className="block text-sm font-semibold text-slate-800 mt-1">{notification.title}</span>
-                      <span className="block text-xs text-slate-600 mt-1 leading-relaxed">{notification.message}</span>
-                      <span className="block text-[10px] text-slate-400 mt-2">{formatNotificationTime(notification.created_at)}</span>
+                      <span className="block text-sm font-semibold text-slate-800 mt-0.5">{notification.title}</span>
+                      <span className="block text-xs text-slate-600 mt-0.5 leading-relaxed">{notification.message}</span>
+                      <span className="block text-[11px] text-slate-400 mt-1.5 tabular-nums">{formatNotificationTime(notification.created_at)}</span>
                     </span>
                   </button>
                   {notification.is_read && (
                     <button
                       type="button"
                       onClick={() => handleDeleteNotification(notification.id)}
-                      className="shrink-0 mt-1 p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                      className="shrink-0 mt-1 p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                       title={t.deleteReadNotification}
                       aria-label={t.deleteReadNotification}
                     >
@@ -3295,14 +4030,10 @@ export default function InternalChatbotApp() {
                 </div>
               ))}
               {notifications.length === 0 && !notificationError && (
-                <div className="px-6 py-14 text-center">
+                <div className="px-6 py-12 text-center">
                   <Bell className="w-8 h-8 text-slate-300 mx-auto mb-3" />
-                  <p className="text-sm font-medium text-slate-600">
-                    {lang === 'vi' ? 'Bạn đã cập nhật.' : lang === 'de' ? 'Alles ist auf dem neuesten Stand.' : "You're all caught up."}
-                  </p>
-                  <p className="text-xs text-slate-400 mt-1">
-                    {lang === 'vi' ? 'Thông báo mới sẽ xuất hiện ở đây.' : 'New files, meetings, and tasks will appear here.'}
-                  </p>
+                  <p className="text-sm font-medium text-slate-600">{t.notificationsEmptyTitle}</p>
+                  <p className="text-xs text-slate-400 mt-1">{t.notificationsEmptySubtitle}</p>
                 </div>
               )}
             </div>
@@ -3310,82 +4041,556 @@ export default function InternalChatbotApp() {
         </>
       )}
 
+      {/* MOBILE BOTTOM NAVIGATION BAR */}
+      <nav
+        aria-label={t.mobileNavLabel}
+        className="md:hidden shrink-0 bg-white border-t border-slate-200 px-2 py-1.5 pb-safe grid grid-cols-5 gap-1 z-30"
+      >
+        <button
+          type="button"
+          onClick={() => navigateToView('chat')}
+          className={`flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium transition-colors cursor-pointer ${
+            view === 'chat' ? 'bg-lark-50 text-[#1456F0]' : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <MessageSquare className="w-5 h-5 mb-0.5" />
+          <span>{t.navChat}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigateToView('database')}
+          className={`relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium transition-colors cursor-pointer ${
+            view === 'database' ? 'bg-lark-50 text-[#1456F0]' : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <Database className="w-5 h-5 mb-0.5" />
+          <span>{t.navDocs}</span>
+          {unreadCountFor('document') > 0 && (
+            <span className="absolute top-1 right-2.5 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[10px] font-semibold rounded-full flex items-center justify-center tabular-nums">
+              {unreadCountFor('document') > 99 ? '99+' : unreadCountFor('document')}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigateToView('tasks')}
+          className={`relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium transition-colors cursor-pointer ${
+            view === 'tasks' ? 'bg-lark-50 text-[#1456F0]' : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <CheckSquare className="w-5 h-5 mb-0.5" />
+          <span>{t.navTasks}</span>
+          {unreadCountFor('task') > 0 && (
+            <span className="absolute top-1 right-2.5 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[10px] font-semibold rounded-full flex items-center justify-center tabular-nums">
+              {unreadCountFor('task') > 99 ? '99+' : unreadCountFor('task')}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigateToView('meetings')}
+          className={`relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium transition-colors cursor-pointer ${
+            view === 'meetings' ? 'bg-lark-50 text-[#1456F0]' : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          <CalendarIcon className="w-5 h-5 mb-0.5" />
+          <span>{t.navMeetings}</span>
+          {unreadCountFor('meeting') > 0 && (
+            <span className="absolute top-1 right-2.5 min-w-[16px] h-4 px-1 bg-[#1456F0] text-white text-[10px] font-semibold rounded-full flex items-center justify-center tabular-nums">
+              {unreadCountFor('meeting') > 99 ? '99+' : unreadCountFor('meeting')}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(true)}
+          className="flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+        >
+          <Menu className="w-5 h-5 mb-0.5" />
+          <span>{t.navMenu}</span>
+        </button>
+      </nav>
+
       {showUploadModal && (
-        <div className="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-slate-100">
+        <div className="fixed inset-0 bg-slate-900/60 z-[60] flex items-center justify-center p-4 backdrop-blur-sm">
+          <div role="dialog" aria-modal="true" className="bg-white rounded-2xl p-6 max-w-md w-full max-h-[92dvh] overflow-y-auto shadow-2xl border border-slate-200">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="font-bold text-slate-800 text-lg flex items-center gap-2">
-                <Upload className="w-5 h-5 text-indigo-600" /> Upload & Config Access
+              <h3 className="font-bold text-slate-800 text-base flex items-center gap-2">
+                <Upload className="w-5 h-5 text-[#1456F0]" /> {t.uploadModalTitle}
               </h3>
-              <button onClick={() => setShowUploadModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+              <button type="button" onClick={() => setShowUploadModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleConfirmUpload} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">Select Document File</label>
-                <input 
-                  type="file" 
-                  accept=".pdf,.docx,.xls,.xlsx"
-                  onChange={(e) => setUploadFileObj(e.target.files[0])}
-                  required
-                  className="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
-                />
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">{t.uploadSelectFileLabel}</label>
+                <div className="flex items-center gap-3 p-1.5 rounded-lg border border-slate-200 bg-slate-50">
+                  <label className="shrink-0 py-1.5 px-3.5 rounded-md text-xs font-semibold bg-lark-50 text-[#1456F0] hover:bg-lark-100 border border-[#B9D0FB] cursor-pointer transition-colors">
+                    {t.chooseFileBtn}
+                    <input
+                      type="file"
+                      accept=".pdf,.docx,.xls,.xlsx,.txt,.md"
+                      onChange={(e) => setUploadFileObj(e.target.files?.[0] || null)}
+                      className="sr-only"
+                    />
+                  </label>
+                  <span className="text-xs text-slate-600 truncate">
+                    {uploadFileObj ? uploadFileObj.name : t.noFileChosen}
+                  </span>
+                </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">Category Tag</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">{t.uploadCategoryLabel}</label>
                 <select 
                   value={uploadCategoryTag} 
                   onChange={(e) => setUploadCategoryTag(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
                 >
                   {CATEGORY_TAGS.map(tag => (
-                    <option key={tag} value={tag}>🏷️ {tag}</option>
+                    <option key={tag} value={tag}>{getCategoryTagLabel(tag)}</option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">Quyền Chat/Hỏi AI (RBAC)</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">{t.uploadAccessLabel}</label>
                 <select 
                   value={uploadAccessRole} 
                   onChange={(e) => setUploadAccessRole(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
                 >
-                  <option value="all">🌐 ALL (Tất cả nhân viên)</option>
-                  <option value="hr">👥 HR Dept</option>
-                  <option value="it">💻 IT Dept</option>
-                  <option value="sales">📈 SALES Dept</option>
-                  <option value="admin">🔒 ADMIN ONLY</option>
+                  <option value="all">{t.allStaff}</option>
+                  <option value="hr">Nhân sự (HR)</option>
+                  <option value="it">Kỹ thuật (IT)</option>
+                  <option value="sales">Kinh doanh (Sales)</option>
+                  <option value="admin">{t.adminOnly}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">Quyền Tải File Gốc (Download Policy)</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">{t.uploadDownloadLabel}</label>
                 <select 
                   value={uploadAllowDownload} 
                   onChange={(e) => setUploadAllowDownload(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
                 >
-                  <option value="role_based">🎯 Theo Phòng ban & Admin</option>
-                  <option value="all">🌐 Tất cả Nhân viên</option>
-                  <option value="admin_only">🔒 Chỉ Admin Tối cao</option>
+                  <option value="role_based">{t.downloadRoleBasedAdmin}</option>
+                  <option value="all">{t.allStaff}</option>
+                  <option value="admin_only">{t.adminOnly}</option>
                 </select>
               </div>
 
               <button 
                 type="submit" 
                 disabled={isUploading || !uploadFileObj}
-                className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-xl transition-all shadow-md text-sm mt-2 flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full bg-[#1456F0] hover:bg-[#0F46C8] disabled:bg-slate-300 text-white font-medium py-2.5 rounded-lg transition-colors text-sm mt-2 flex items-center justify-center gap-2 cursor-pointer"
               >
-                {isUploading ? 'Vectorizing...' : 'Upload & Vectorize'}
+                {isUploading ? t.uploadSubmittingBtn : t.uploadSubmitBtn}
               </button>
             </form>
           </div>
         </div>
       )}
+
+      {showCreateTaskModal && (
+        <div className="fixed inset-0 bg-slate-900/60 z-[60] flex items-center justify-center p-4 backdrop-blur-sm">
+          <div role="dialog" aria-modal="true" className="bg-white rounded-2xl p-6 max-w-md w-full max-h-[92dvh] overflow-y-auto shadow-2xl border border-slate-200">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="font-bold text-slate-800 text-base flex items-center gap-2">
+                <CheckSquare className="w-5 h-5 text-[#1456F0]" /> {t.modalTaskTitle}
+              </h3>
+              <button type="button" onClick={() => setShowCreateTaskModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateTaskSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1">{t.taskNameInput}</label>
+                <input 
+                  type="text" 
+                  value={newTaskForm.title}
+                  onChange={(e) => setNewTaskForm({...newTaskForm, title: e.target.value})}
+                  placeholder={t.taskNamePlaceholder}
+                  required
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1">{t.taskDescInput}</label>
+                <textarea 
+                  value={newTaskForm.description}
+                  onChange={(e) => setNewTaskForm({...newTaskForm, description: e.target.value})}
+                  placeholder={t.taskDescPlaceholder}
+                  rows={3}
+                  className="w-full p-3 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">{t.taskDeptInput}</label>
+                  <select 
+                    value={newTaskForm.department}
+                    onChange={(e) => setNewTaskForm({...newTaskForm, department: e.target.value})}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
+                  >
+                    <option value="it">Kỹ thuật (IT)</option>
+                    <option value="hr">Nhân sự (HR)</option>
+                    <option value="sales">Kinh doanh</option>
+                    <option value="all">{t.taskDeptAll}</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">{t.taskPriorityInput}</label>
+                  <select 
+                    value={newTaskForm.priority}
+                    onChange={(e) => setNewTaskForm({...newTaskForm, priority: e.target.value})}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
+                  >
+                    <option value="Gấp">{getPriorityLabel('Gấp')}</option>
+                    <option value="Cao">{getPriorityLabel('Cao')}</option>
+                    <option value="Trung bình">{getPriorityLabel('Trung bình')}</option>
+                    <option value="Thấp">{getPriorityLabel('Thấp')}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">{t.taskAssigneeNameInput}</label>
+                  <input 
+                    type="text" 
+                    value={newTaskForm.assignee_name}
+                    onChange={(e) => setNewTaskForm({...newTaskForm, assignee_name: e.target.value})}
+                    placeholder={t.taskAssigneePlaceholder}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">{t.taskDeadline}</label>
+                  <input 
+                    type="date" 
+                    value={newTaskForm.deadline}
+                    onChange={(e) => setNewTaskForm({...newTaskForm, deadline: e.target.value})}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
+                  />
+                </div>
+              </div>
+
+              <button 
+                type="submit" 
+                className="w-full bg-[#1456F0] hover:bg-[#0F46C8] text-white font-medium py-2.5 rounded-lg text-sm transition-colors mt-2 cursor-pointer"
+              >
+                {t.btnConfirmTask}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {showCreateMeetingModal && (
+        <div className="fixed inset-0 bg-slate-900/60 z-[60] flex items-center justify-center p-4 backdrop-blur-sm">
+          <div role="dialog" aria-modal="true" className="bg-white rounded-2xl p-6 max-w-md w-full max-h-[92dvh] overflow-y-auto shadow-2xl border border-slate-200">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="font-bold text-slate-800 text-base flex items-center gap-2">
+                <CalendarIcon className="w-5 h-5 text-[#1456F0]" /> {t.modalMeetingTitle}
+              </h3>
+              <button type="button" onClick={() => setShowCreateMeetingModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateMeetingSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1">{t.mtgTitleInput}</label>
+                <input 
+                  type="text" 
+                  value={newMeetingForm.title}
+                  onChange={(e) => setNewMeetingForm({...newMeetingForm, title: e.target.value})}
+                  placeholder={t.mtgTitlePlaceholder}
+                  required
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">{t.mtgDateInput}</label>
+                  <input 
+                    type="date" 
+                    value={newMeetingForm.date}
+                    onChange={(e) => setNewMeetingForm({...newMeetingForm, date: e.target.value})}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">{t.mtgLocationInput}</label>
+                  <input 
+                    type="text" 
+                    value={newMeetingForm.location}
+                    onChange={(e) => setNewMeetingForm({...newMeetingForm, location: e.target.value})}
+                    placeholder={t.mtgLocationPlaceholder}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">{t.mtgStartInput}</label>
+                  <input 
+                    type="time" 
+                    value={newMeetingForm.start_time}
+                    onChange={(e) => setNewMeetingForm({...newMeetingForm, start_time: e.target.value})}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">{t.mtgEndInput}</label>
+                  <input 
+                    type="time" 
+                    value={newMeetingForm.end_time}
+                    onChange={(e) => setNewMeetingForm({...newMeetingForm, end_time: e.target.value})}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">{t.mtgLeadInput}</label>
+                  <input 
+                    type="text" 
+                    value={newMeetingForm.lead}
+                    onChange={(e) => setNewMeetingForm({...newMeetingForm, lead: e.target.value})}
+                    placeholder={t.mtgLeadPlaceholder}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">{t.mtgSecretaryInput}</label>
+                  <input 
+                    type="text" 
+                    value={newMeetingForm.secretary_name}
+                    onChange={(e) => setNewMeetingForm({...newMeetingForm, secretary_name: e.target.value})}
+                    placeholder={t.mtgSecretaryPlaceholder}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
+                  />
+                </div>
+              </div>
+
+              {currentRole === 'admin' && (
+                <div>
+                  <div className="flex items-center justify-between mb-2 gap-2">
+                    <label className="block text-xs font-medium text-slate-600">
+                      {t.mtgAttendees} ({(newMeetingForm.attendees || []).length} {t.mtgSelected})
+                    </label>
+                    <div className="flex items-center gap-2 text-[11px]">
+                      <button type="button" onClick={handleSelectAllAttendees} className="text-[#1456F0] font-semibold hover:underline cursor-pointer">{t.mtgSelectFiltered}</button>
+                      <span className="text-slate-300">|</span>
+                      <button type="button" onClick={handleClearAttendees} className="text-slate-500 font-medium hover:text-slate-700 cursor-pointer">{t.mtgClearAttendees}</button>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <label htmlFor="meeting-attendee-role" className="text-xs text-slate-500 shrink-0">{t.mtgAttendeeRoleFilter}</label>
+                    <select
+                      id="meeting-attendee-role"
+                      value={attendeeRoleFilter}
+                      onChange={(e) => setAttendeeRoleFilter(e.target.value)}
+                      className="px-2.5 py-1 border border-slate-200 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25"
+                    >
+                      <option value="all">{t.mtgAllRoles}</option>
+                      {ROLES.map(role => (
+                        <option key={role.id} value={role.id}>{role.labelVi}</option>
+                      ))}
+                      <option value="unassigned">{t.mtgUnassignedRole}</option>
+                    </select>
+                  </div>
+                  <div className="max-h-28 overflow-y-auto border border-slate-200 rounded-lg p-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-slate-50">
+                    {visibleAttendeeContacts.map(contact => {
+                      const selected = newMeetingForm.attendees?.some(attendee => attendee.user_id === contact.user_id);
+                      return (
+                        <label key={contact.user_id} className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-xs cursor-pointer border transition-colors ${selected ? 'bg-lark-50 border-[#B9D0FB] text-[#1456F0]' : 'bg-white border-slate-200 text-slate-700'}`}>
+                          <input
+                            type="checkbox"
+                            checked={Boolean(selected)}
+                            onChange={() => handleToggleMeetingAttendee(contact)}
+                            className="w-3.5 h-3.5 rounded accent-[#1456F0]"
+                          />
+                          <span className="truncate font-medium">{contact.name}</span>
+                          <span className="ml-auto text-[10px] text-slate-400 font-mono">{contact.user_id}</span>
+                        </label>
+                      );
+                    })}
+                    {visibleAttendeeContacts.length === 0 && (
+                      <div className="col-span-full text-xs text-slate-400 py-3 text-center">{t.mtgNoAttendees}</div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <button 
+                type="submit" 
+                className="w-full bg-[#1456F0] hover:bg-[#0F46C8] text-white font-medium py-2.5 rounded-lg text-sm transition-colors mt-2 cursor-pointer"
+              >
+                {t.btnConfirmMeeting}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {showMeetingModal && selectedMeeting && (() => {
+        const canManageSelectedMeeting = currentRole === 'admin' || selectedMeeting?.secretary === userInfo?.user_id;
+        return (
+        <div className="fixed inset-0 bg-slate-900/60 z-[60] flex items-center justify-center p-4 backdrop-blur-sm">
+          <div role="dialog" aria-modal="true" className="bg-white rounded-2xl p-5 sm:p-6 max-w-4xl w-full shadow-2xl border border-slate-200 max-h-[92dvh] overflow-y-auto">
+            <div className="flex justify-between items-start gap-3 mb-4">
+              <div className="min-w-0">
+                <span className="text-xs font-mono font-semibold text-[#1456F0] bg-lark-50 px-2.5 py-1 rounded-md border border-[#B9D0FB]">{selectedMeeting.id}</span>
+                <h3 className="font-bold text-slate-800 text-lg sm:text-xl mt-2">{selectedMeeting.title}</h3>
+                <div className="text-xs text-slate-500 mt-2 flex items-center gap-4 flex-wrap">
+                  <span className="flex items-center gap-1 font-medium tabular-nums"><Clock className="w-4 h-4 text-[#1456F0]" /> {selectedMeeting.start_time} - {selectedMeeting.end_time} ({selectedMeeting.date})</span>
+                  <span className="flex items-center gap-1 font-medium"><Building className="w-4 h-4 text-[#1456F0]" /> {selectedMeeting.location}</span>
+                  <span className="flex items-center gap-1 font-medium"><User className="w-4 h-4 text-[#1456F0]" /> {t.mtgLeadInput}: <strong>{selectedMeeting.lead || t.unassigned}</strong></span>
+                </div>
+              </div>
+              <button type="button" onClick={() => setShowMeetingModal(false)} className="text-slate-400 hover:text-slate-600 cursor-pointer shrink-0"><X className="w-5 h-5" /></button>
+            </div>
+
+            <div className="space-y-5 border-t border-slate-200 pt-5">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <h4 className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+                    <CheckSquare className="w-4 h-4 text-[#1456F0]" /> {t.trackingTitle}
+                  </h4>
+                  <span className="text-xs text-slate-500 tabular-nums">
+                    {t.presentCount} <strong className="text-emerald-600">{trackingAttendees.filter(a => a.status === 'present').length}</strong> · {t.absentCount} <strong className="text-rose-600">{trackingAttendees.filter(a => a.status === 'absent').length}</strong>
+                  </span>
+                </div>
+
+                <div className="bg-slate-50 rounded-xl border border-slate-200 overflow-x-auto">
+                  <table className="w-full text-xs text-left">
+                    <thead className="bg-slate-100 text-slate-600 font-semibold border-b border-slate-200">
+                      <tr>
+                        <th className="px-4 py-3 text-center">{t.colAttendance}</th>
+                        <th className="px-4 py-3">{t.colUserId}</th>
+                        <th className="px-4 py-3">{t.colFullName}</th>
+                        <th className="px-4 py-3">{t.colStatusPresent}</th>
+                        <th className="px-4 py-3">{t.colAbsentReason}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {trackingAttendees.map(att => (
+                        <tr key={att.user_id} className="hover:bg-slate-100/50 transition-colors">
+                          <td className="px-4 py-3 text-center">
+                            <input 
+                              type="checkbox"
+                              checked={att.status === 'present'}
+                              disabled={!canManageSelectedMeeting}
+                              onChange={() => handleToggleAttendance(att.user_id)}
+                              className="w-4 h-4 accent-[#1456F0] rounded border-slate-300 cursor-pointer disabled:cursor-not-allowed"
+                            />
+                          </td>
+                          <td className="px-4 py-3 font-mono font-bold text-slate-800 whitespace-nowrap">{att.user_id}</td>
+                          <td className="px-4 py-3 font-medium text-slate-800 whitespace-nowrap">{att.name}</td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            {att.status === 'present' ? (
+                              <span className="text-emerald-700 font-medium bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 inline-block">{t.statusPresent}</span>
+                            ) : (
+                              <span className="text-rose-700 font-medium bg-rose-50 px-2.5 py-0.5 rounded-md border border-rose-200 inline-block">{t.statusAbsent}</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3">
+                            {att.status === 'absent' ? (
+                              <input 
+                                type="text"
+                                aria-label={`${t.colAbsentReason} ${att.name}`}
+                                disabled={!canManageSelectedMeeting}
+                                value={att.reason || ''}
+                                onChange={(e) => handleReasonChange(att.user_id, e.target.value)}
+                                placeholder={t.absentReasonPlaceholder}
+                                className="w-full min-w-[140px] px-2.5 py-1 bg-white border border-rose-200 rounded text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-400 disabled:opacity-60"
+                              />
+                            ) : (
+                              <span className="text-slate-400">-</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-xs font-semibold text-slate-600 mb-2">{t.mtgSummaryTitle}</h4>
+                <textarea 
+                  aria-label={t.mtgSummaryTitle}
+                  disabled={!canManageSelectedMeeting}
+                  value={summaryInput}
+                  onChange={(e) => setSummaryInput(e.target.value)}
+                  placeholder={t.mtgSummaryPlaceholder}
+                  className="w-full p-3 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25 font-sans leading-relaxed disabled:opacity-70"
+                  rows={4}
+                />
+              </div>
+
+              <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleExportMeetingWord(selectedMeeting.id)}
+                    className="bg-slate-800 hover:bg-slate-900 text-white font-medium py-2 px-4 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" /> {t.btnExportWord}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleExportMeetingPdf(selectedMeeting.id)}
+                    className="bg-rose-600 hover:bg-rose-700 text-white font-medium py-2 px-4 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" /> PDF
+                  </button>
+                </div>
+
+                {canManageSelectedMeeting && (
+                  <button
+                    type="button"
+                    onClick={handleSaveAllTrackingData}
+                    disabled={isSavingAllTracking}
+                    className="bg-[#1456F0] hover:bg-[#0F46C8] text-white font-medium py-2 px-5 rounded-lg text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <CheckSquare className="w-4 h-4" />
+                    <span>{isSavingAllTracking ? t.btnSavingTracking : t.btnSaveAllTracking}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+        );
+      })()}
+
+      <LogoCropModal
+        isOpen={showLogoCropModal}
+        imageUrl={branding.logoUrl}
+        initialTransform={branding.logoTransform}
+        lang={lang}
+        onClose={() => setShowLogoCropModal(false)}
+        onApplyCroppedBlob={handleApplyCroppedLogo}
+        onApplyTransformFallback={handleApplyLogoTransformFallback}
+      />
     </div>
   );
 }
