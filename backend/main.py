@@ -306,6 +306,10 @@ def load_synced_contacts():
         contact["name"] = user["name"]
         contact["role"] = user["role"]
         contact["is_active"] = user.get("is_active", True)
+        if user.get("email"):
+            contact["email"] = user["email"]
+        if user.get("position"):
+            contact["position"] = user["position"]
 
     return contacts
 
@@ -461,6 +465,8 @@ class UserManageRequest(BaseModel):
     user_id: str
     name: str
     role: str
+    email: Optional[str] = None
+    position: Optional[str] = None
     password: Optional[str] = None
     is_active: bool = True
 
@@ -644,6 +650,22 @@ def format_size(size_bytes: int) -> str:
         return f"{round(size_bytes / (1024 ** 2), 2)} MB"
     return f"{round(size_bytes / 1024, 1)} KB"
 
+def detect_file_type(file_name: str) -> str:
+    ext = os.path.splitext(file_name)[1].lower()
+    if ext == ".pdf":
+        return "PDF"
+    if ext in (".doc", ".docx"):
+        return "Word"
+    if ext in (".xls", ".xlsx", ".csv"):
+        return "Excel"
+    if ext in (".ppt", ".pptx"):
+        return "PowerPoint"
+    if ext in (".txt", ".md"):
+        return "Text"
+    if ext:
+        return ext.lstrip(".").upper()
+    return "Other"
+
 # Cập nhật API /api/documents
 @app.get("/api/documents")
 async def get_documents(request: Request):
@@ -668,7 +690,7 @@ async def get_documents(request: Request):
                 docs.append({
                     "id": f"uploaded_{len(docs)}",
                     "name": file_name,
-                    "type": "PDF" if file_name.lower().endswith(".pdf") else "DOC",
+                    "type": detect_file_type(file_name),
                     "size": file_size_mb,
                     "uploadedBy": "System Admin",
                     "date": "2026-10-15",
@@ -705,12 +727,20 @@ async def get_all_users(request: Request):
     require_admin(request)
     
     users = load_users()
+    contacts_by_id = {
+        c.get("user_id", "").strip().upper(): c
+        for c in load_contacts()
+    }
     user_list = []
     for uid, uinfo in users.items():
+        contact = contacts_by_id.get(uid.strip().upper(), {})
         user_list.append({
             "user_id": uid,
             "name": uinfo["name"],
             "role": uinfo["role"],
+            "email": uinfo.get("email") or contact.get("email", ""),
+            "position": uinfo.get("position") or contact.get("position", ""),
+            "password": uinfo.get("password_plain", ""),
             "is_active": uinfo.get("is_active", True)
         })
     return {"users": user_list}
@@ -728,15 +758,25 @@ async def manage_user(payload: UserManageRequest, http_request: Request):
         users[uid]["name"] = payload.name
         users[uid]["role"] = payload.role
         users[uid]["is_active"] = payload.is_active
+        if payload.email is not None:
+            users[uid]["email"] = payload.email.strip()
+        if payload.position is not None:
+            users[uid]["position"] = payload.position.strip()
         if payload.password and payload.password.strip():
-            users[uid]["password_hash"] = pwd_context.hash(payload.password.strip())
+            pwd = payload.password.strip()
+            users[uid]["password_hash"] = pwd_context.hash(pwd)
+            users[uid]["password_plain"] = pwd
     else:
         if not payload.password or not payload.password.strip():
             raise HTTPException(status_code=400, detail="Vui lòng nhập mật khẩu cho nhân viên mới!")
+        pwd = payload.password.strip()
         users[uid] = {
             "name": payload.name,
             "role": payload.role,
-            "password_hash": pwd_context.hash(payload.password.strip()),
+            "email": (payload.email or "").strip(),
+            "position": (payload.position or "").strip(),
+            "password_hash": pwd_context.hash(pwd),
+            "password_plain": pwd,
             "is_active": payload.is_active
         }
 
@@ -750,6 +790,30 @@ async def manage_user(payload: UserManageRequest, http_request: Request):
         recipient_roles=["admin"],
     )
     return {"status": "success", "message": f"Đã lưu thông tin nhân viên '{uid}' thành công!"}
+
+
+@app.delete("/api/admin/users/{user_id}")
+async def delete_user(user_id: str, request: Request):
+    admin_user = require_admin(request)
+
+    uid = user_id.strip().upper()
+    if uid == "ADMIN01" or uid == admin_user["user_id"]:
+        raise HTTPException(status_code=400, detail="Không thể xóa tài khoản Admin tối cao hoặc tài khoản đang đăng nhập!")
+
+    users = load_users()
+    if uid not in users:
+        raise HTTPException(status_code=404, detail=f"Không tìm thấy nhân viên '{uid}'!")
+
+    del users[uid]
+    save_users(users)
+
+    if os.path.exists(CONTACTS_FILE):
+        contacts = load_contacts()
+        new_contacts = [c for c in contacts if c.get("user_id", "").strip().upper() != uid]
+        if len(new_contacts) != len(contacts):
+            save_contacts(new_contacts)
+
+    return {"status": "success", "message": f"Đã xóa tài khoản nhân viên '{uid}' thành công!"}
 
 
 # ---------------------------------------------------------
@@ -826,12 +890,20 @@ async def manage_task(payload: TaskRequest, http_request: Request):
 @app.post("/api/tasks/update-status")
 async def update_task_status(payload: UpdateTaskStatusRequest, http_request: Request):
     user = get_authenticated_user(http_request)
+    if user["role"] == "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Admin chỉ có quyền xem trạng thái công việc, không được thay đổi!"
+        )
+    if payload.status not in {"todo", "in_progress", "completed"}:
+        raise HTTPException(status_code=400, detail="Trạng thái công việc không hợp lệ!")
+
     tasks = load_tasks()
     found = False
 
     for t in tasks:
         if t["id"] == payload.task_id:
-            if user["role"] != "admin" and (
+            if (
                 t.get("assignee_id") != user["user_id"]
                 and t.get("department") not in {"all", user["role"]}
             ):

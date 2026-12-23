@@ -5,7 +5,7 @@ import {
   ChevronDown, Globe, Server, HardDrive, UserPlus, Users, 
   LogOut, Mail, Building, Trash2, CheckCircle, AlertCircle,
   Calendar as CalendarIcon, Clock, CheckSquare, Edit3, CheckCircle2, AlertTriangle, Scissors,
-  Sun, Moon, Bell, Check
+  Sun, Moon, Bell, Check, Filter, Eye, EyeOff
 } from 'lucide-react';
 import LogoCropModal from './components/LogoCropModal.jsx';
 
@@ -84,7 +84,17 @@ const TRANSLATIONS = {
     page: 'Trang',
     docTableTitle: 'Kho tài liệu nội bộ',
     userTableTitle: 'Nhân viên & phân quyền',
-    searchPlaceholder: 'Tìm theo tên tài liệu hoặc nhãn...',
+    searchPlaceholder: 'Tìm kiếm tài liệu',
+    searchHint: 'Gợi ý tìm kiếm nhanh:',
+    filterFormatAll: 'Tất cả định dạng',
+    filterTagAll: 'Tất cả nhãn nội dung',
+    filterAccessAll: 'Tất cả phân quyền',
+    filterAccessAllowed: 'Tất cả được phép xem',
+    filterAccessShared: 'Chung (ALL)',
+    filterAccessMyDept: 'Bộ phận của tôi',
+    resetFilters: 'Xóa bộ lọc',
+    showingResults: 'Hiển thị',
+    noMatchingDocs: 'Không tìm thấy tài liệu phù hợp với bộ lọc hoặc từ khóa hiện tại.',
     colName: 'Tên tài liệu',
     colType: 'Định dạng',
     colTag: 'Nhãn',
@@ -103,6 +113,11 @@ const TRANSLATIONS = {
     statInProgress: 'Đang thực hiện',
     statCompleted: 'Đã hoàn thành',
     statTodo: 'Chưa bắt đầu',
+    taskStatusTodo: 'Chưa hoàn thành',
+    taskStatusInProgress: 'Đang làm',
+    taskStatusCompleted: 'Hoàn thành',
+    filterTaskStatus: 'Lọc theo Trạng thái:',
+    noMatchingTasks: 'Không có công việc nào phù hợp với bộ lọc hiện tại.',
     filterDept: 'Phòng ban:',
     allDepts: 'Tất cả',
     taskAssignee: 'Phụ trách',
@@ -153,6 +168,16 @@ const TRANSLATIONS = {
     colEmail: 'Email',
     colDepartment: 'Phòng ban',
     colPosition: 'Chức vụ',
+    searchUserPlaceholder: 'Tìm theo Mã NV, Họ tên, Email, Chức vụ hoặc Quyền...',
+    foundUsers: 'Tìm thấy',
+    usersUnit: 'nhân viên',
+    noMatchingUsers: 'Không tìm thấy nhân viên phù hợp với từ khóa.',
+    showPasswords: 'Hiện mật khẩu',
+    hidePasswords: 'Ẩn mật khẩu',
+    confirmDeleteUser: 'XÁC NHẬN XÓA TÀI KHOẢN:\n\nBạn có chắc chắn muốn xóa vĩnh viễn tài khoản {id} ({name}) khỏi hệ thống?',
+    alertCannotDeleteAdmin: 'Không thể xóa tài khoản Admin tối cao hoặc tài khoản đang đăng nhập!',
+    passwordKeepPlaceholder: 'Để trống nếu giữ nguyên',
+    passwordInputPlaceholder: 'Nhập mật khẩu',
 
     // COMMON & NAV
     switchToLight: 'Chuyển sang giao diện Sáng',
@@ -376,7 +401,17 @@ const TRANSLATIONS = {
     page: 'Page',
     docTableTitle: 'Internal documents',
     userTableTitle: 'People & access',
-    searchPlaceholder: 'Search by file name or tag...',
+    searchPlaceholder: 'Search documents',
+    searchHint: 'Quick search tips:',
+    filterFormatAll: 'All formats',
+    filterTagAll: 'All category tags',
+    filterAccessAll: 'All access roles',
+    filterAccessAllowed: 'All accessible',
+    filterAccessShared: 'Shared (ALL)',
+    filterAccessMyDept: 'My department',
+    resetFilters: 'Reset filters',
+    showingResults: 'Showing',
+    noMatchingDocs: 'No documents match the current filters or search query.',
     colName: 'Document',
     colType: 'Format',
     colTag: 'Tag',
@@ -395,6 +430,11 @@ const TRANSLATIONS = {
     statInProgress: 'In progress',
     statCompleted: 'Completed',
     statTodo: 'To do',
+    taskStatusTodo: 'Not completed',
+    taskStatusInProgress: 'In progress',
+    taskStatusCompleted: 'Completed',
+    filterTaskStatus: 'Filter by Status:',
+    noMatchingTasks: 'No tasks match the current filters.',
     filterDept: 'Department:',
     allDepts: 'All',
     taskAssignee: 'Assignee',
@@ -445,6 +485,16 @@ const TRANSLATIONS = {
     colEmail: 'Email',
     colDepartment: 'Department',
     colPosition: 'Role',
+    searchUserPlaceholder: 'Search by ID, Name, Email, Position or Role...',
+    foundUsers: 'Found',
+    usersUnit: 'employees',
+    noMatchingUsers: 'No employees match your search.',
+    showPasswords: 'Show passwords',
+    hidePasswords: 'Hide passwords',
+    confirmDeleteUser: 'CONFIRM DELETE ACCOUNT:\n\nAre you sure you want to permanently delete {id} ({name})?',
+    alertCannotDeleteAdmin: 'Cannot delete the super Admin account or the currently signed-in account!',
+    passwordKeepPlaceholder: 'Leave blank to keep current',
+    passwordInputPlaceholder: 'Enter password',
 
     // COMMON & NAV
     switchToLight: 'Switch to Light mode',
@@ -668,7 +718,17 @@ const TRANSLATIONS = {
     page: 'Seite',
     docTableTitle: 'Interne Wissensdatenbank',
     userTableTitle: 'Benutzer & Zugriffsrechte',
-    searchPlaceholder: 'Nach Dateiname oder Tag suchen...',
+    searchPlaceholder: 'Dokumente suchen',
+    searchHint: 'Suchtipps:',
+    filterFormatAll: 'Alle Formate',
+    filterTagAll: 'Alle Kategorie-Tags',
+    filterAccessAll: 'Alle Zugriffsrechte',
+    filterAccessAllowed: 'Alle zugänglichen',
+    filterAccessShared: 'Allgemein (ALL)',
+    filterAccessMyDept: 'Meine Abteilung',
+    resetFilters: 'Filter zurücksetzen',
+    showingResults: 'Anzeige',
+    noMatchingDocs: 'Keine Dokumente entsprechen den aktuellen Filtern oder der Suche.',
     colName: 'Dokument',
     colType: 'Format',
     colTag: 'Kategorie',
@@ -687,6 +747,11 @@ const TRANSLATIONS = {
     statInProgress: 'In Bearbeitung',
     statCompleted: 'Abgeschlossen',
     statTodo: 'Offen',
+    taskStatusTodo: 'Nicht abgeschlossen',
+    taskStatusInProgress: 'In Bearbeitung',
+    taskStatusCompleted: 'Abgeschlossen',
+    filterTaskStatus: 'Nach Status filtern:',
+    noMatchingTasks: 'Keine Aufgaben entsprechen den aktuellen Filtern.',
     filterDept: 'Abteilung:',
     allDepts: 'Alle',
     taskAssignee: 'Zugewiesen an',
@@ -737,6 +802,16 @@ const TRANSLATIONS = {
     colEmail: 'E-Mail',
     colDepartment: 'Abteilung',
     colPosition: 'Position',
+    searchUserPlaceholder: 'Suche nach ID, Name, E-Mail, Position oder Rolle...',
+    foundUsers: 'Gefunden',
+    usersUnit: 'Mitarbeiter',
+    noMatchingUsers: 'Keine Mitarbeiter entsprechen Ihrer Suche.',
+    showPasswords: 'Passwörter anzeigen',
+    hidePasswords: 'Passwörter verbergen',
+    confirmDeleteUser: 'KONTO LÖSCHEN:\n\nMöchten Sie das Konto {id} ({name}) wirklich dauerhaft löschen?',
+    alertCannotDeleteAdmin: 'Das Admin-Hauptkonto oder das aktuell angemeldete Konto kann nicht gelöscht werden!',
+    passwordKeepPlaceholder: 'Leer lassen zum Beibehalten',
+    passwordInputPlaceholder: 'Passwort eingeben',
 
     // COMMON & NAV
     switchToLight: 'Zum hellen Modus wechseln',
@@ -933,6 +1008,124 @@ const TRANSLATIONS = {
     alertUploadProcessError: 'Dokument konnte nicht verarbeitet werden',
     alertDownloadError: 'Fehler beim Herunterladen der Datei!'
   }
+};
+
+const normalizeSearchText = (str = '') =>
+  String(str)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd');
+
+const getFileExtension = (fileName = '') => {
+  const idx = String(fileName).lastIndexOf('.');
+  if (idx <= 0 || idx === String(fileName).length - 1) return '';
+  return String(fileName).slice(idx + 1).toLowerCase();
+};
+
+const normalizeFileFormat = (doc = {}) => {
+  const ext = getFileExtension(doc.name || '');
+  if (ext === 'pdf') return 'PDF';
+  if (ext === 'doc' || ext === 'docx') return 'Word';
+  if (ext === 'xls' || ext === 'xlsx' || ext === 'csv') return 'Excel';
+  if (ext === 'ppt' || ext === 'pptx') return 'PowerPoint';
+  if (ext === 'txt' || ext === 'md') return 'Text';
+
+  const rawType = String(doc.type || '').trim();
+  const typeLower = rawType.toLowerCase();
+  if (typeLower === 'pdf') return 'PDF';
+  if (typeLower === 'word' || typeLower === 'doc' || typeLower === 'docx') return 'Word';
+  if (typeLower === 'excel' || typeLower === 'xls' || typeLower === 'xlsx' || typeLower === 'csv') return 'Excel';
+  if (typeLower === 'powerpoint' || typeLower === 'ppt' || typeLower === 'pptx') return 'PowerPoint';
+  if (typeLower === 'text' || typeLower === 'txt' || typeLower === 'md') return 'Text';
+
+  if (ext) return ext.toUpperCase();
+  return rawType || 'Other';
+};
+
+const escapeRegExp = (str = '') => str.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+
+const matchWildcard = (text, stem, pattern) => {
+  const regexBody = escapeRegExp(pattern).replace(/\*/g, '.*').replace(/\?/g, '.');
+  if (pattern.startsWith('*.') || pattern.includes('.')) {
+    return new RegExp(`^${regexBody}$`).test(text);
+  }
+  return new RegExp(`^${regexBody}`).test(text) || new RegExp(`^${regexBody}$`).test(stem);
+};
+
+const tokenizeWindowsQuery = (rawQuery = '') => {
+  const tokens = [];
+  const pattern = /(-?"[^"]*"|[^\s]+)/g;
+  let match;
+  while ((match = pattern.exec(String(rawQuery).trim())) !== null) {
+    let raw = match[1];
+    let negated = false;
+    if (raw.startsWith('-') && raw.length > 1) {
+      negated = true;
+      raw = raw.slice(1);
+    }
+    let quoted = false;
+    if (raw.startsWith('"') && raw.endsWith('"') && raw.length >= 2) {
+      quoted = true;
+      raw = raw.slice(1, -1);
+    }
+    const value = raw.trim();
+    if (!value) continue;
+    tokens.push({ value, negated, quoted });
+  }
+  return tokens;
+};
+
+const matchesWindowsFileSearch = (doc, rawQuery) => {
+  const trimmed = String(rawQuery || '').trim();
+  if (!trimmed) return true;
+
+  const tokens = tokenizeWindowsQuery(trimmed);
+  if (tokens.length === 0) return true;
+
+  const normalizedName = normalizeSearchText(doc?.name || '');
+  const stem = normalizedName.replace(/\.[^.]+$/, '');
+  const normalizedSpaced = normalizedName.replace(/[_\-.]+/g, ' ');
+  const ext = getFileExtension(doc?.name || '');
+  const formatNorm = normalizeSearchText(normalizeFileFormat(doc));
+  const tagNorm = normalizeSearchText(doc?.tag || '');
+
+  return tokens.every(({ value, negated, quoted }) => {
+    const normVal = normalizeSearchText(value);
+    let matched = false;
+
+    const filterMatch = !quoted ? value.match(/^(ext|type|kind):\.?(.+)$/i) : null;
+    if (filterMatch) {
+      const target = normalizeSearchText(filterMatch[2]);
+      matched = ext === target || formatNorm === target;
+    } else if (!quoted && value.startsWith('.') && value.length > 1 && !value.includes('*') && !value.includes('?')) {
+      matched = normalizedName.endsWith(normVal);
+    } else if (!quoted && (value.includes('*') || value.includes('?'))) {
+      matched = matchWildcard(normalizedName, stem, normVal);
+    } else if (quoted) {
+      matched = normalizedName.includes(normVal) || normalizedSpaced.includes(normVal);
+    } else {
+      matched = normalizedName.includes(normVal) || normalizedSpaced.includes(normVal) || tagNorm.includes(normVal);
+    }
+
+    return negated ? !matched : matched;
+  });
+};
+
+const scoreWindowsSearchMatch = (doc, rawQuery) => {
+  const q = normalizeSearchText(String(rawQuery || '').trim());
+  if (!q) return 0;
+
+  const normalizedName = normalizeSearchText(doc?.name || '');
+  const stem = normalizedName.replace(/\.[^.]+$/, '');
+  const normalizedSpaced = normalizedName.replace(/[_\-.]+/g, ' ');
+
+  if (normalizedName === q || stem === q) return 100;
+  if (normalizedName.startsWith(q) || stem.startsWith(q)) return 80;
+  if (normalizedSpaced.startsWith(q)) return 70;
+  if (stem.includes(q)) return 50;
+  if (normalizedName.includes(q) || normalizedSpaced.includes(q)) return 30;
+  return 10;
 };
 
 export default function InternalChatbotApp() {
@@ -1163,6 +1356,9 @@ export default function InternalChatbotApp() {
   const [view, setView] = useState('chat'); // 'chat' | 'database' | 'users' | 'contacts' | 'admin-contacts' | 'meetings' | 'tasks'
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [docFormatFilter, setDocFormatFilter] = useState('all');
+  const [docTagFilter, setDocTagFilter] = useState('all');
+  const [docAccessFilter, setDocAccessFilter] = useState('all_allowed');
   const [isUploading, setIsUploading] = useState(false);
 
   // STATE METADATA PENDING CHANGES
@@ -1212,6 +1408,7 @@ export default function InternalChatbotApp() {
   const [tasks, setTasks] = useState([]);
   const [showCreateTaskModal, setShowCreateTaskModal] = useState(false);
   const [taskFilterDept, setTaskFilterDept] = useState('all');
+  const [taskFilterStatus, setTaskFilterStatus] = useState('all');
   const [newTaskForm, setNewTaskForm] = useState({
     title: '',
     description: '',
@@ -1223,8 +1420,10 @@ export default function InternalChatbotApp() {
   });
 
   // STATE FORM USER & CONTACT
-  const [selectedUser, setSelectedUser] = useState({ user_id: '', name: '', role: 'hr', password: '', is_active: true });
+  const [selectedUser, setSelectedUser] = useState({ user_id: '', name: '', email: '', position: '', role: 'hr', password: '', is_active: true });
   const [isEditingUser, setIsEditingUser] = useState(false);
+  const [userSearch, setUserSearch] = useState('');
+  const [showUserPasswords, setShowUserPasswords] = useState(true);
   const [selectedContact, setSelectedContact] = useState({ user_id: '', name: '', email: '', department: 'Kỹ thuật (IT)', position: '' });
   const [isEditingContact, setIsEditingContact] = useState(false);
 
@@ -1506,6 +1705,10 @@ export default function InternalChatbotApp() {
       console.error('Unable to mark notification as read:', error);
     }
     setIsNotificationSidebarOpen(false);
+    if (notification.target_view === 'contacts') {
+      setView(currentRole === 'admin' ? 'users' : 'chat');
+      return;
+    }
     setView(notification.target_view || 'chat');
   };
 
@@ -1555,10 +1758,13 @@ export default function InternalChatbotApp() {
   };
 
   useEffect(() => {
+    setDocAccessFilter('all_allowed');
+  }, [currentRole]);
+
+  useEffect(() => {
     if (isLoggedIn) {
       if (view === 'database') fetchDocuments();
       if (view === 'users') fetchUserList();
-      if (view === 'contacts' || view === 'admin-contacts') fetchContacts();
       if (view === 'meetings') {
         fetchMeetings();
         fetchContacts();
@@ -1573,7 +1779,6 @@ export default function InternalChatbotApp() {
     const refreshVisibleData = () => {
       if (view === 'database') fetchDocuments();
       if (view === 'users') fetchUserList();
-      if (view === 'contacts' || view === 'admin-contacts') fetchContacts();
       if (view === 'meetings') {
         fetchMeetings();
         fetchContacts();
@@ -1630,6 +1835,8 @@ export default function InternalChatbotApp() {
         body: JSON.stringify({
           user_id: selectedUser.user_id,
           name: selectedUser.name,
+          email: selectedUser.email || '',
+          position: selectedUser.position || '',
           role: selectedUser.role,
           password: selectedUser.password,
           is_active: selectedUser.is_active
@@ -1640,9 +1847,10 @@ export default function InternalChatbotApp() {
 
       if (response.ok) {
         alert(`✓ ${data.message}`);
-        setSelectedUser({ user_id: '', name: '', role: 'hr', password: '', is_active: true });
+        setSelectedUser({ user_id: '', name: '', email: '', position: '', role: 'hr', password: '', is_active: true });
         setIsEditingUser(false);
         fetchUserList();
+        fetchContacts();
         fetchNotifications();
       } else {
         alert(`x ${t.alertErrorPrefix}${data.detail}`);
@@ -1675,6 +1883,8 @@ export default function InternalChatbotApp() {
         body: JSON.stringify({
           user_id: user.user_id,
           name: user.name,
+          email: user.email || '',
+          position: user.position || '',
           role: user.role,
           is_active: newStatus
         })
@@ -1682,12 +1892,48 @@ export default function InternalChatbotApp() {
 
       if (response.ok) {
         fetchUserList();
+        fetchContacts();
         fetchNotifications();
       } else {
         alert(`x ${t.alertStatusUpdateError}`);
       }
     } catch (error) {
       alert(t.backendConnectError);
+    }
+  };
+
+  const handleDeleteUser = async (user) => {
+    if (user.user_id === 'ADMIN01' || user.user_id === userInfo?.user_id) {
+      alert(t.alertCannotDeleteAdmin);
+      return;
+    }
+
+    if (!window.confirm(
+      t.confirmDeleteUser
+        .replace('{id}', user.user_id)
+        .replace('{name}', user.name)
+    )) return;
+
+    try {
+      const response = await apiFetch(`${API_BASE_URL}/api/admin/users/${encodeURIComponent(user.user_id)}`, {
+        method: 'DELETE'
+      });
+      const data = await response.json();
+
+      if (response.ok) {
+        alert(`✓ ${data.message}`);
+        if (isEditingUser && selectedUser.user_id === user.user_id) {
+          setIsEditingUser(false);
+          setSelectedUser({ user_id: '', name: '', email: '', position: '', role: 'hr', password: '', is_active: true });
+        }
+        fetchUserList();
+        fetchContacts();
+        fetchNotifications();
+      } else {
+        alert(`x ${t.alertErrorPrefix}${data.detail}`);
+      }
+    } catch (error) {
+      alert(`x ${t.backendConnectError}`);
     }
   };
 
@@ -2015,6 +2261,7 @@ export default function InternalChatbotApp() {
   };
 
   const handleUpdateTaskStatus = async (taskId, newStatus) => {
+    if (currentRole === 'admin') return;
     try {
       const response = await apiFetch(`${API_BASE_URL}/api/tasks/update-status`, {
         method: 'POST',
@@ -2026,6 +2273,9 @@ export default function InternalChatbotApp() {
       });
       if (response.ok) {
         fetchTasks();
+      } else {
+        const data = await response.json().catch(() => ({}));
+        alert(`x ${data.detail || t.alertUpdateError}`);
       }
     } catch (e) {
       alert(t.alertUpdateError);
@@ -2221,13 +2471,56 @@ export default function InternalChatbotApp() {
     setView('chat');
   };
 
-  const visibleDocuments = documents.filter(doc => {
-    const activeAccess = pendingDocChanges[doc.name]?.access || doc.access;
-    const hasRoleAccess = currentRole === 'admin' || activeAccess === 'all' || activeAccess === currentRole;
-    const matchesSearch = doc.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          (doc.tag && doc.tag.toLowerCase().includes(searchQuery.toLowerCase()));
-    return hasRoleAccess && matchesSearch;
+  const accessibleDocuments = documents.filter(doc => {
+    const activeAccess = pendingDocChanges[doc.name]?.access || doc.access || 'all';
+    return currentRole === 'admin' || activeAccess === 'all' || activeAccess === currentRole;
   });
+
+  const availableDocFormats = Array.from(
+    new Set([
+      'PDF', 'Word', 'Excel', 'PowerPoint', 'Text',
+      ...accessibleDocuments.map(doc => normalizeFileFormat(doc))
+    ])
+  );
+
+  const availableDocTags = Array.from(
+    new Set([
+      ...CATEGORY_TAGS,
+      ...accessibleDocuments.map(doc => pendingDocChanges[doc.name]?.tag || doc.tag || 'Nội bộ').filter(Boolean)
+    ])
+  );
+
+  const visibleDocuments = accessibleDocuments
+    .filter(doc => {
+      const activeAccess = pendingDocChanges[doc.name]?.access || doc.access || 'all';
+      const activeTag = pendingDocChanges[doc.name]?.tag || doc.tag || 'Nội bộ';
+      const docFormat = normalizeFileFormat(doc);
+
+      const matchesFormat = docFormatFilter === 'all' || docFormat === docFormatFilter;
+      const matchesTag = docTagFilter === 'all' || activeTag === docTagFilter;
+      const matchesAccess = docAccessFilter === 'all_allowed' || activeAccess === docAccessFilter;
+      const matchesSearch = matchesWindowsFileSearch({ ...doc, tag: activeTag }, searchQuery);
+
+      return matchesFormat && matchesTag && matchesAccess && matchesSearch;
+    })
+    .sort((a, b) => {
+      if (!searchQuery.trim()) return 0;
+      return scoreWindowsSearchMatch(b, searchQuery) - scoreWindowsSearchMatch(a, searchQuery);
+    });
+
+  const hasActiveDocFilters = Boolean(
+    searchQuery.trim() ||
+    docFormatFilter !== 'all' ||
+    docTagFilter !== 'all' ||
+    docAccessFilter !== 'all_allowed'
+  );
+
+  const handleResetDocFilters = () => {
+    setSearchQuery('');
+    setDocFormatFilter('all');
+    setDocTagFilter('all');
+    setDocAccessFilter('all_allowed');
+  };
 
   // MÀN HÌNH ĐĂNG NHẬP
   if (!isLoggedIn) {
@@ -2390,18 +2683,6 @@ export default function InternalChatbotApp() {
             )}
           </button>
 
-          <button type="button" onClick={() => navigateToView('contacts')} className={getSidebarNavBtnClass(view === 'contacts')}>
-            <span className="flex items-center gap-3 min-w-0">
-              <Mail className={`w-4 h-4 shrink-0 ${view === 'contacts' ? 'text-white' : 'text-slate-300/80'}`} />
-              <span className="truncate">{t.contacts}</span>
-            </span>
-            {unreadCountFor('employee') > 0 && (
-              <span className="text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded-md bg-rose-500/90 text-white leading-none shrink-0">
-                {unreadCountFor('employee') > 99 ? '99+' : unreadCountFor('employee')}
-              </span>
-            )}
-          </button>
-
           {currentRole === 'admin' && (
             <>
               <div className="pt-2 pb-1 px-1 text-xs font-medium text-slate-400">{t.adminSection}</div>
@@ -2410,12 +2691,11 @@ export default function InternalChatbotApp() {
                   <Users className={`w-4 h-4 shrink-0 ${view === 'users' ? 'text-white' : 'text-slate-300/80'}`} />
                   <span className="truncate">{t.userMgmt}</span>
                 </span>
-              </button>
-              <button type="button" onClick={() => navigateToView('admin-contacts')} className={getSidebarNavBtnClass(view === 'admin-contacts')}>
-                <span className="flex items-center gap-3 min-w-0">
-                  <Shield className={`w-4 h-4 shrink-0 ${view === 'admin-contacts' ? 'text-white' : 'text-slate-300/80'}`} />
-                  <span className="truncate">{t.adminContacts}</span>
-                </span>
+                {unreadCountFor('employee') > 0 && (
+                  <span className="text-[11px] font-semibold tabular-nums px-1.5 py-0.5 rounded-md bg-rose-500/90 text-white leading-none shrink-0">
+                    {unreadCountFor('employee') > 99 ? '99+' : unreadCountFor('employee')}
+                  </span>
+                )}
               </button>
               <button type="button" onClick={() => navigateToView('branding')} className={getSidebarNavBtnClass(view === 'branding')}>
                 <span className="flex items-center gap-3 min-w-0">
@@ -2706,7 +2986,13 @@ export default function InternalChatbotApp() {
           <div className="p-4 flex items-center justify-between">
             <div>
               <div className="text-xs font-medium text-slate-500">{t.statTotal}</div>
-              <div className="text-xl font-bold text-slate-800 mt-0.5 tabular-nums">{visibleDocuments.length} <span className="text-xs font-normal text-slate-500">{t.docsUnit}</span></div>
+              <div className="text-xl font-bold text-slate-800 mt-0.5 tabular-nums">
+                {visibleDocuments.length}
+                {hasActiveDocFilters && (
+                  <span className="text-sm font-medium text-slate-400"> / {accessibleDocuments.length}</span>
+                )}{' '}
+                <span className="text-xs font-normal text-slate-500">{t.docsUnit}</span>
+              </div>
             </div>
             <FileText className="w-5 h-5 text-slate-400 shrink-0" />
           </div>
@@ -2731,17 +3017,110 @@ export default function InternalChatbotApp() {
         </div>
 
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div className="p-3.5 sm:p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input 
-                type="text"
-                aria-label={t.searchPlaceholder}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t.searchPlaceholder}
-                className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/20 focus:border-[#1456F0] transition-colors"
-              />
+          <div className="p-3.5 sm:p-4 border-b border-slate-200 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  aria-label={t.searchPlaceholder}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={t.searchPlaceholder}
+                  className="w-full pl-10 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/20 focus:border-[#1456F0] transition-colors"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded cursor-pointer"
+                    title={t.resetFilters}
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+              <div className="shrink-0 inline-flex items-center px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600 whitespace-nowrap tabular-nums">
+                {t.showingResults}: <span className="ml-1 text-[#1456F0]">{visibleDocuments.length}</span>
+                <span className="mx-1 text-slate-400">/</span>
+                <span>{accessibleDocuments.length}</span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+              <span>{t.searchHint}</span>
+              {['*.pdf', 'file_?.docx', 'ext:xlsx', '-board'].map(example => (
+                <button
+                  key={example}
+                  type="button"
+                  onClick={() => setSearchQuery(example)}
+                  className="font-mono bg-slate-50 hover:bg-lark-50 hover:text-[#1456F0] hover:border-[#B9D0FB] text-slate-600 px-1.5 py-0.5 rounded border border-slate-200 transition-colors cursor-pointer"
+                >
+                  {example}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 mr-1">
+                <Filter className="w-3.5 h-3.5 text-slate-400" />
+              </div>
+
+              <select
+                value={docFormatFilter}
+                onChange={(e) => setDocFormatFilter(e.target.value)}
+                className="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#1456F0]/20 focus:border-[#1456F0] cursor-pointer"
+              >
+                <option value="all">{t.filterFormatAll}</option>
+                {availableDocFormats.map(fmt => (
+                  <option key={fmt} value={fmt}>{fmt}</option>
+                ))}
+              </select>
+
+              <select
+                value={docTagFilter}
+                onChange={(e) => setDocTagFilter(e.target.value)}
+                className="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#1456F0]/20 focus:border-[#1456F0] cursor-pointer"
+              >
+                <option value="all">{t.filterTagAll}</option>
+                {availableDocTags.map(tag => (
+                  <option key={tag} value={tag}>{getCategoryTagLabel(tag)}</option>
+                ))}
+              </select>
+
+              <select
+                value={docAccessFilter}
+                onChange={(e) => setDocAccessFilter(e.target.value)}
+                className="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#1456F0]/20 focus:border-[#1456F0] cursor-pointer"
+              >
+                {currentRole === 'admin' ? (
+                  <>
+                    <option value="all_allowed">{t.filterAccessAll}</option>
+                    <option value="all">{t.filterAccessShared}</option>
+                    <option value="admin">ADMIN</option>
+                    <option value="hr">HR</option>
+                    <option value="it">IT</option>
+                    <option value="sales">SALES</option>
+                  </>
+                ) : (
+                  <>
+                    <option value="all_allowed">{t.filterAccessAllowed}</option>
+                    <option value="all">{t.filterAccessShared}</option>
+                    <option value={currentRole}>{t.filterAccessMyDept} ({currentRole.toUpperCase()})</option>
+                  </>
+                )}
+              </select>
+
+              {hasActiveDocFilters && (
+                <button
+                  type="button"
+                  onClick={handleResetDocFilters}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200 bg-white transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>{t.resetFilters}</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -2749,18 +3128,37 @@ export default function InternalChatbotApp() {
             <table className="w-full text-sm text-left text-slate-600">
               <thead className="text-xs text-slate-500 bg-slate-50 border-b border-slate-200">
                 <tr>
-                  <th className="px-5 py-3 font-semibold">{t.colName}</th>
-                  <th className="px-5 py-3 font-semibold">{t.colType}</th>
-                  <th className="px-5 py-3 font-semibold">{t.colTag}</th>
-                  <th className="px-5 py-3 font-semibold">{t.colDate}</th>
-                  <th className="px-5 py-3 font-semibold">{t.colAccess}</th>
-                  <th className="px-5 py-3 font-semibold">{t.colDownloadPolicy}</th>
-                  <th className="px-5 py-3 font-semibold">{t.colStatus}</th>
-                  <th className="px-5 py-3 font-semibold text-right">{t.colAction}</th>
+                  <th className="px-5 py-3 font-semibold whitespace-nowrap">{t.colName}</th>
+                  <th className="px-5 py-3 font-semibold whitespace-nowrap">{t.colType}</th>
+                  <th className="px-5 py-3 font-semibold whitespace-nowrap">{t.colTag}</th>
+                  <th className="px-5 py-3 font-semibold whitespace-nowrap">{t.colDate}</th>
+                  <th className="px-5 py-3 font-semibold whitespace-nowrap">{t.colAccess}</th>
+                  <th className="px-5 py-3 font-semibold whitespace-nowrap">{t.colDownloadPolicy}</th>
+                  <th className="px-5 py-3 font-semibold whitespace-nowrap">{t.colStatus}</th>
+                  <th className="px-5 py-3 font-semibold text-right whitespace-nowrap">{t.colAction}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {visibleDocuments.map((doc) => {
+                {visibleDocuments.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="px-5 py-12 text-center">
+                      <div className="flex flex-col items-center gap-3 text-slate-500">
+                        <Search className="w-8 h-8 text-slate-300" />
+                        <p className="text-sm font-medium">{t.noMatchingDocs}</p>
+                        {hasActiveDocFilters && (
+                          <button
+                            type="button"
+                            onClick={handleResetDocFilters}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold bg-lark-50 hover:bg-lark-100 text-[#1456F0] px-3.5 py-2 rounded-lg border border-[#B9D0FB] transition-colors cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                            <span>{t.resetFilters}</span>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ) : visibleDocuments.map((doc) => {
                   const currentStagedTag = pendingDocChanges[doc.name]?.tag || doc.tag || 'Nội bộ';
                   const currentStagedAccess = pendingDocChanges[doc.name]?.access || doc.access || 'all';
                   const currentStagedAllowDownload = pendingDocChanges[doc.name]?.allow_download || doc.allow_download || 'role_based';
@@ -2778,7 +3176,7 @@ export default function InternalChatbotApp() {
                           <span className="truncate max-w-xs">{doc.name}</span>
                         </div>
                       </td>
-                      <td className="px-5 py-3.5 font-mono text-xs">{doc.type}</td>
+                      <td className="px-5 py-3.5 font-mono text-xs whitespace-nowrap">{normalizeFileFormat(doc)}</td>
                       
                       <td className="px-5 py-3.5 whitespace-nowrap">
                         {currentRole === 'admin' && isDocIndexed ? (
@@ -2928,7 +3326,12 @@ export default function InternalChatbotApp() {
   };
 
   const renderTasksView = () => {
-    const filteredTasks = tasks.filter(t => taskFilterDept === 'all' || t.department === taskFilterDept);
+    const deptFilteredTasks = tasks.filter(task => taskFilterDept === 'all' || task.department === taskFilterDept);
+    const filteredTasks = deptFilteredTasks.filter(task => {
+      const status = task.status === 'completed' || task.status === 'in_progress' ? task.status : 'todo';
+      return taskFilterStatus === 'all' || status === taskFilterStatus;
+    });
+    const hasActiveTaskFilters = taskFilterDept !== 'all' || taskFilterStatus !== 'all';
 
     return (
       <div className="flex-1 flex flex-col h-full bg-[#F5F6F7] overflow-hidden">
@@ -2961,23 +3364,23 @@ export default function InternalChatbotApp() {
           <div className="bg-white rounded-xl border border-slate-200 grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-slate-200">
             <div className="p-4">
               <div className="text-xs font-medium text-slate-500">{t.statTotalTasks}</div>
-              <div className="text-xl font-bold text-slate-800 mt-0.5 tabular-nums">{filteredTasks.length}</div>
+              <div className="text-xl font-bold text-slate-800 mt-0.5 tabular-nums">{deptFilteredTasks.length}</div>
             </div>
             <div className="p-4">
               <div className="text-xs font-medium text-slate-500">{t.statInProgress}</div>
-              <div className="text-xl font-bold text-amber-600 mt-0.5 tabular-nums">{filteredTasks.filter(t => t.status === 'in_progress').length}</div>
+              <div className="text-xl font-bold text-amber-600 mt-0.5 tabular-nums">{deptFilteredTasks.filter(task => task.status === 'in_progress').length}</div>
             </div>
             <div className="p-4">
               <div className="text-xs font-medium text-slate-500">{t.statCompleted}</div>
-              <div className="text-xl font-bold text-emerald-600 mt-0.5 tabular-nums">{filteredTasks.filter(t => t.status === 'completed').length}</div>
+              <div className="text-xl font-bold text-emerald-600 mt-0.5 tabular-nums">{deptFilteredTasks.filter(task => task.status === 'completed').length}</div>
             </div>
             <div className="p-4">
               <div className="text-xs font-medium text-slate-500">{t.statTodo}</div>
-              <div className="text-xl font-bold text-[#1456F0] mt-0.5 tabular-nums">{filteredTasks.filter(t => t.status === 'todo').length}</div>
+              <div className="text-xl font-bold text-[#1456F0] mt-0.5 tabular-nums">{deptFilteredTasks.filter(task => task.status !== 'completed' && task.status !== 'in_progress').length}</div>
             </div>
           </div>
 
-          <div className="bg-white p-3 sm:p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
+          <div className="bg-white p-3 sm:p-3.5 rounded-xl border border-slate-200 flex flex-col gap-2.5">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-medium text-slate-500">{t.filterDept}</span>
               {[
@@ -2990,7 +3393,7 @@ export default function InternalChatbotApp() {
                   key={dept.id}
                   type="button"
                   onClick={() => setTaskFilterDept(dept.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
                     taskFilterDept === dept.id
                       ? 'bg-[#1456F0] text-white'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -3000,10 +3403,76 @@ export default function InternalChatbotApp() {
                 </button>
               ))}
             </div>
+
+            <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-slate-100">
+              <span className="text-xs font-medium text-slate-500">{t.filterTaskStatus}</span>
+              <button
+                type="button"
+                onClick={() => setTaskFilterStatus('all')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                  taskFilterStatus === 'all' ? 'bg-[#1456F0] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {t.allDepts}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTaskFilterStatus('todo')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                  taskFilterStatus === 'todo' ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                ⚪ {t.taskStatusTodo}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTaskFilterStatus('in_progress')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                  taskFilterStatus === 'in_progress' ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200'
+                }`}
+              >
+                🟡 {t.taskStatusInProgress}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTaskFilterStatus('completed')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                  taskFilterStatus === 'completed' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
+                }`}
+              >
+                🟢 {t.taskStatusCompleted}
+              </button>
+
+              {hasActiveTaskFilters && (
+                <button
+                  type="button"
+                  onClick={() => { setTaskFilterDept('all'); setTaskFilterStatus('all'); }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200 bg-white transition-colors cursor-pointer whitespace-nowrap ml-auto"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>{t.resetFilters}</span>
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {filteredTasks.map(task => (
+            {filteredTasks.length === 0 ? (
+              <div className="md:col-span-3 bg-white rounded-xl border border-slate-200 p-10 flex flex-col items-center justify-center gap-3 text-slate-500">
+                <CheckSquare className="w-8 h-8 text-slate-300" />
+                <p className="text-sm font-medium">{t.noMatchingTasks}</p>
+                {hasActiveTaskFilters && (
+                  <button
+                    type="button"
+                    onClick={() => { setTaskFilterDept('all'); setTaskFilterStatus('all'); }}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold bg-lark-50 hover:bg-lark-100 text-[#1456F0] px-3.5 py-2 rounded-lg border border-[#B9D0FB] transition-colors cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    <span>{t.resetFilters}</span>
+                  </button>
+                )}
+              </div>
+            ) : filteredTasks.map(task => (
               <div key={task.id} className="bg-white rounded-xl border border-slate-200 p-4 flex flex-col justify-between hover:border-[#3370FF]/60 transition-colors">
                 <div>
                   <div className="flex items-center justify-between mb-2.5">
@@ -3035,21 +3504,44 @@ export default function InternalChatbotApp() {
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                  <select
-                    aria-label={`${t.colStatusPresent} ${task.title}`}
-                    value={task.status}
-                    onChange={(e) => handleUpdateTaskStatus(task.id, e.target.value)}
-                    className="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25 cursor-pointer"
-                  >
-                    <option value="todo">{t.statTodo}</option>
-                    <option value="in_progress">{t.statInProgress}</option>
-                    <option value="completed">{t.statCompleted}</option>
-                    <option value="on_hold">{t.statOnHold}</option>
-                  </select>
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                  {currentRole === 'admin' ? (
+                    <span
+                      className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-full border whitespace-nowrap ${
+                        task.status === 'completed'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : task.status === 'in_progress'
+                            ? 'bg-amber-50 text-amber-700 border-amber-200'
+                            : 'bg-slate-100 text-slate-600 border-slate-200'
+                      }`}
+                    >
+                      {task.status === 'completed'
+                        ? `🟢 ${t.taskStatusCompleted}`
+                        : task.status === 'in_progress'
+                          ? `🟡 ${t.taskStatusInProgress}`
+                          : `⚪ ${t.taskStatusTodo}`}
+                    </span>
+                  ) : (
+                    <select
+                      aria-label={`${t.colStatusPresent} ${task.title}`}
+                      value={task.status === 'completed' || task.status === 'in_progress' ? task.status : 'todo'}
+                      onChange={(e) => handleUpdateTaskStatus(task.id, e.target.value)}
+                      className={`text-xs font-semibold px-2.5 py-1.5 rounded-full border focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25 cursor-pointer whitespace-nowrap ${
+                        task.status === 'completed'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : task.status === 'in_progress'
+                            ? 'bg-amber-50 text-amber-700 border-amber-200'
+                            : 'bg-slate-100 text-slate-600 border-slate-200'
+                      }`}
+                    >
+                      <option value="todo">⚪ {t.taskStatusTodo}</option>
+                      <option value="in_progress">🟡 {t.taskStatusInProgress}</option>
+                      <option value="completed">🟢 {t.taskStatusCompleted}</option>
+                    </select>
+                  )}
 
                   {currentRole === 'admin' && (
-                    <button type="button" onClick={() => handleDeleteTask(task.id)} className="text-xs text-rose-600 hover:text-rose-700 font-medium cursor-pointer">
+                    <button type="button" onClick={() => handleDeleteTask(task.id)} className="text-xs text-rose-600 hover:text-rose-700 font-medium cursor-pointer whitespace-nowrap">
                       {t.delete}
                     </button>
                   )}
@@ -3615,158 +4107,284 @@ export default function InternalChatbotApp() {
     </div>
   );
 
-  const renderUserManagementView = () => (
-    <div className="flex-1 flex flex-col h-full bg-slate-50 overflow-hidden">
-      <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-3 sm:px-6 gap-2 shadow-sm shrink-0">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <button type="button" onClick={() => setSidebarOpen(true)} className="md:hidden p-2 hover:bg-slate-100 rounded-lg text-slate-600 shrink-0 cursor-pointer" aria-label={t.openMenu}><Menu className="w-5 h-5" /></button>
-          <Users className="w-5 h-5 text-indigo-500 shrink-0" />
-          <h2 className="font-semibold text-slate-800 truncate text-sm sm:text-base">{t.userTableTitle}</h2>
-        </div>
+  const renderUserManagementView = () => {
+    const q = normalizeSearchText(userSearch.trim());
+    const filteredUsers = userList.filter((u) => {
+      if (!q) return true;
+      return (
+        normalizeSearchText(u.user_id || '').includes(q) ||
+        normalizeSearchText(u.name || '').includes(q) ||
+        normalizeSearchText(u.email || '').includes(q) ||
+        normalizeSearchText(u.position || '').includes(q) ||
+        normalizeSearchText(u.role || '').includes(q)
+      );
+    });
 
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          {renderThemeToggleButton()}
-          <button type="button" onClick={toggleLanguage} className="flex items-center gap-1 text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-2.5 sm:px-3 rounded-md border border-slate-200 font-medium cursor-pointer uppercase">
-            <Globe className="w-4 h-4" /> <span>{lang}</span>
-          </button>
-        </div>
-      </header>
+    return (
+      <div className="flex-1 flex flex-col h-full bg-slate-50 overflow-hidden">
+        <header className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-3 sm:px-6 gap-2 shadow-sm shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <button type="button" onClick={() => setSidebarOpen(true)} className="md:hidden p-2 hover:bg-slate-100 rounded-lg text-slate-600 shrink-0 cursor-pointer" aria-label={t.openMenu}><Menu className="w-5 h-5" /></button>
+            <Users className="w-5 h-5 text-indigo-500 shrink-0" />
+            <h2 className="font-semibold text-slate-800 truncate text-sm sm:text-base">{t.userTableTitle}</h2>
+          </div>
 
-      <div className="flex-1 overflow-auto p-3 sm:p-6 space-y-4 sm:space-y-6">
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <h3 className="font-semibold text-slate-800 mb-4 flex items-center gap-2">
-            <UserPlus className="w-5 h-5 text-indigo-600" />
-            <span>{isEditingUser ? t.editUserTitle : t.addUserTitle}</span>
-          </h3>
-          <form onSubmit={handleSaveUser} className="grid grid-cols-1 md:grid-cols-6 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.colUserId}</label>
-              <input 
-                type="text" 
-                disabled={isEditingUser} 
-                value={selectedUser.user_id} 
-                onChange={(e) => setSelectedUser({...selectedUser, user_id: e.target.value})}
-                placeholder="NV003" 
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100 font-mono" 
-              />
-            </div>
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {renderThemeToggleButton()}
+            <button type="button" onClick={toggleLanguage} className="flex items-center gap-1 text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-2.5 sm:px-3 rounded-md border border-slate-200 font-medium cursor-pointer uppercase">
+              <Globe className="w-4 h-4" /> <span>{lang}</span>
+            </button>
+          </div>
+        </header>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.colFullName}</label>
-              <input 
-                type="text" 
-                value={selectedUser.name} 
-                onChange={(e) => setSelectedUser({...selectedUser, name: e.target.value})}
-                placeholder={t.fullNamePlaceholder} 
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20" 
-              />
-            </div>
+        <div className="flex-1 overflow-auto p-3 sm:p-6 space-y-4 sm:space-y-6">
+          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h3 className="font-semibold text-slate-800 mb-4 flex items-center gap-2">
+              <UserPlus className="w-5 h-5 text-indigo-600" />
+              <span>{isEditingUser ? t.editUserTitle : t.addUserTitle}</span>
+            </h3>
+            <form onSubmit={handleSaveUser} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.colUserId}</label>
+                <input 
+                  type="text" 
+                  disabled={isEditingUser} 
+                  value={selectedUser.user_id} 
+                  onChange={(e) => setSelectedUser({...selectedUser, user_id: e.target.value})}
+                  placeholder="NV003" 
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:bg-slate-100 font-mono" 
+                />
+              </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.roleRbacLabel}</label>
-              <select 
-                value={selectedUser.role} 
-                onChange={(e) => setSelectedUser({...selectedUser, role: e.target.value})}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 bg-white"
-              >
-                {ROLES.map(r => (
-                  <option key={r.id} value={r.id}>{r.labelVi}</option>
-                ))}
-              </select>
-            </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.colFullName}</label>
+                <input 
+                  type="text" 
+                  value={selectedUser.name} 
+                  onChange={(e) => setSelectedUser({...selectedUser, name: e.target.value})}
+                  placeholder={t.fullNamePlaceholder} 
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20" 
+                />
+              </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.passwordLabel}</label>
-              <input 
-                type="password" 
-                value={selectedUser.password || ''} 
-                onChange={(e) => setSelectedUser({...selectedUser, password: e.target.value})}
-                placeholder="••••••••" 
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20" 
-              />
-            </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.colEmail}</label>
+                <input 
+                  type="email" 
+                  value={selectedUser.email || ''} 
+                  onChange={(e) => setSelectedUser({...selectedUser, email: e.target.value})}
+                  placeholder="nvc@corp.com" 
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20" 
+                />
+              </div>
 
-            <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">{t.colStatusPresent}</label>
-              <select 
-                value={selectedUser.is_active ? 'active' : 'inactive'} 
-                onChange={(e) => setSelectedUser({...selectedUser, is_active: e.target.value === 'active'})}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25 font-medium"
-              >
-                <option value="active">{t.statusActive}</option>
-                <option value="inactive">{t.statusInactive}</option>
-              </select>
-            </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.colPosition}</label>
+                <input 
+                  type="text" 
+                  value={selectedUser.position || ''} 
+                  onChange={(e) => setSelectedUser({...selectedUser, position: e.target.value})}
+                  placeholder="Senior Specialist" 
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20" 
+                />
+              </div>
 
-            <div className="flex items-end gap-2">
-              <button type="submit" className="flex-1 bg-[#1456F0] hover:bg-[#0F46C8] text-white font-medium py-2 px-3 rounded-lg transition-colors text-sm cursor-pointer">
-                {isEditingUser ? t.save : t.add}
-              </button>
-              {isEditingUser && (
-                <button type="button" onClick={() => { setIsEditingUser(false); setSelectedUser({ user_id: '', name: '', role: 'hr', password: '', is_active: true }); }} className="bg-slate-200 text-slate-700 py-2 px-2.5 rounded-lg text-sm cursor-pointer">
-                  {t.cancel}
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.roleRbacLabel}</label>
+                <select 
+                  value={selectedUser.role} 
+                  onChange={(e) => setSelectedUser({...selectedUser, role: e.target.value})}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 bg-white"
+                >
+                  {ROLES.map(r => (
+                    <option key={r.id} value={r.id}>{lang === 'vi' ? r.labelVi : r.labelEn}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">{t.passwordLabel}</label>
+                <input 
+                  type="text" 
+                  value={selectedUser.password || ''} 
+                  onChange={(e) => setSelectedUser({...selectedUser, password: e.target.value})}
+                  placeholder={isEditingUser ? t.passwordKeepPlaceholder : t.passwordInputPlaceholder} 
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/20" 
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1">{t.colStatusPresent}</label>
+                <select 
+                  value={selectedUser.is_active ? 'active' : 'inactive'} 
+                  onChange={(e) => setSelectedUser({...selectedUser, is_active: e.target.value === 'active'})}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1456F0]/25 font-medium"
+                >
+                  <option value="active">{t.statusActive}</option>
+                  <option value="inactive">{t.statusInactive}</option>
+                </select>
+              </div>
+
+              <div className="flex items-end gap-2">
+                <button type="submit" className="flex-1 bg-[#1456F0] hover:bg-[#0F46C8] text-white font-medium py-2 px-3 rounded-lg transition-colors text-sm cursor-pointer">
+                  {isEditingUser ? t.save : t.add}
                 </button>
-              )}
-            </div>
-          </form>
-        </div>
+                {isEditingUser && (
+                  <button
+                    type="button"
+                    onClick={() => { setIsEditingUser(false); setSelectedUser({ user_id: '', name: '', email: '', position: '', role: 'hr', password: '', is_active: true }); }}
+                    className="bg-slate-200 hover:bg-slate-300 text-slate-700 py-2 px-2.5 rounded-lg text-sm cursor-pointer"
+                  >
+                    {t.cancel}
+                  </button>
+                )}
+              </div>
+            </form>
+          </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left text-slate-600">
-              <thead className="text-xs text-slate-500 uppercase bg-slate-100/70 border-b border-slate-200">
-                <tr>
-                  <th className="px-6 py-3.5 font-semibold">{t.colUserId}</th>
-                  <th className="px-6 py-3.5 font-semibold">{t.colFullName}</th>
-                  <th className="px-6 py-3.5 font-semibold">{t.colAccess}</th>
-                  <th className="px-6 py-3.5 font-semibold">{t.colStatusPresent}</th>
-                  <th className="px-6 py-3.5 font-semibold text-right">{t.colAction}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {userList.map((u) => (
-                  <tr key={u.user_id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="px-6 py-4 font-bold text-slate-800 font-mono">{u.user_id}</td>
-                    <td className="px-6 py-4 font-medium text-slate-700">{u.name}</td>
-                    <td className="px-6 py-4">
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-600 border border-indigo-200 uppercase">
-                        {u.role}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <button
-                        onClick={() => handleToggleUserStatus(u)}
-                        title={t.toggleStatusTooltip}
-                        className="focus:outline-none cursor-pointer"
-                      >
-                        {u.is_active ? (
-                          <span className="inline-flex items-center gap-1 text-xs text-emerald-700 font-medium bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-full border border-emerald-200 transition-colors">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> {t.statusActive}
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="p-3.5 sm:p-4 border-b border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="relative flex-1 max-w-md">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  aria-label={t.searchUserPlaceholder}
+                  value={userSearch}
+                  onChange={(e) => setUserSearch(e.target.value)}
+                  placeholder={t.searchUserPlaceholder}
+                  className="w-full pl-10 pr-9 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1456F0]/20 focus:border-[#1456F0] transition-colors"
+                />
+                {userSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setUserSearch('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowUserPasswords(prev => !prev)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer whitespace-nowrap transition-colors"
+                >
+                  {showUserPasswords ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  <span>{showUserPasswords ? t.hidePasswords : t.showPasswords}</span>
+                </button>
+                <div className="inline-flex items-center px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-600 whitespace-nowrap tabular-nums">
+                  {t.foundUsers}: <span className="ml-1 text-[#1456F0]">{filteredUsers.length}</span>
+                  <span className="mx-1 text-slate-400">/</span>
+                  <span>{userList.length}</span>
+                  <span className="ml-1 text-slate-500 font-normal">{t.usersUnit}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left text-slate-600">
+                <thead className="text-xs text-slate-500 uppercase bg-slate-100/70 border-b border-slate-200">
+                  <tr>
+                    <th className="px-6 py-3.5 font-semibold whitespace-nowrap">{t.colUserId}</th>
+                    <th className="px-6 py-3.5 font-semibold whitespace-nowrap">{t.colFullName}</th>
+                    <th className="px-6 py-3.5 font-semibold whitespace-nowrap">{t.colEmail}</th>
+                    <th className="px-6 py-3.5 font-semibold whitespace-nowrap">{t.colPosition}</th>
+                    <th className="px-6 py-3.5 font-semibold whitespace-nowrap">{t.colAccess}</th>
+                    <th className="px-6 py-3.5 font-semibold whitespace-nowrap">{t.passwordLabel}</th>
+                    <th className="px-6 py-3.5 font-semibold whitespace-nowrap">{t.colStatusPresent}</th>
+                    <th className="px-6 py-3.5 font-semibold text-right whitespace-nowrap">{t.colAction}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredUsers.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="px-6 py-10 text-center text-sm text-slate-500">
+                        {t.noMatchingUsers}
+                      </td>
+                    </tr>
+                  ) : filteredUsers.map((u) => (
+                    <tr key={u.user_id} className="hover:bg-slate-50/80 transition-colors">
+                      <td className="px-6 py-4 font-bold text-slate-800 font-mono whitespace-nowrap">{u.user_id}</td>
+                      <td className="px-6 py-4 font-medium text-slate-700 whitespace-nowrap">{u.name}</td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        {u.email ? (
+                          <a
+                            href={`mailto:${u.email}`}
+                            className="inline-flex items-center gap-1.5 text-[#1456F0] hover:text-[#0F46C8] font-medium bg-lark-50 px-2.5 py-1 rounded-md border border-[#B9D0FB] text-xs"
+                          >
+                            <Mail className="w-3.5 h-3.5 shrink-0" />
+                            <span>{u.email}</span>
+                          </a>
+                        ) : (
+                          <span className="text-slate-400 text-xs">-</span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-slate-600 font-medium whitespace-nowrap">{u.position || '-'}</td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-600 border border-indigo-200 uppercase">
+                          {u.role}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        {u.password ? (
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                            {showUserPasswords ? u.password : '••••••'}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-xs text-rose-700 font-medium bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-full border border-rose-200 transition-colors">
-                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span> {t.statusInactive}
-                          </span>
+                          <span className="text-slate-400 text-xs">-</span>
                         )}
-                      </button>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <button 
-                        onClick={() => { setSelectedUser({...u, password: ''}); setIsEditingUser(true); }}
-                        className="text-xs font-medium bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 px-3 py-1.5 rounded-md border border-slate-200 transition-colors cursor-pointer"
-                      >
-                        {t.edit}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <button
+                          onClick={() => handleToggleUserStatus(u)}
+                          title={t.toggleStatusTooltip}
+                          className="focus:outline-none cursor-pointer"
+                        >
+                          {u.is_active ? (
+                            <span className="inline-flex items-center gap-1 text-xs text-emerald-700 font-medium bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-full border border-emerald-200 transition-colors">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> {t.statusActive}
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-xs text-rose-700 font-medium bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-full border border-rose-200 transition-colors">
+                              <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span> {t.statusInactive}
+                            </span>
+                          )}
+                        </button>
+                      </td>
+                      <td className="px-6 py-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
+                          <button 
+                            type="button"
+                            onClick={() => { setSelectedUser({ ...u, email: u.email || '', position: u.position || '', password: '' }); setIsEditingUser(true); }}
+                            className="text-xs font-medium bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 px-3 py-1.5 rounded-md border border-slate-200 transition-colors cursor-pointer"
+                          >
+                            {t.edit}
+                          </button>
+                          {u.user_id !== 'ADMIN01' && u.user_id !== userInfo?.user_id && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteUser(u)}
+                              className="inline-flex items-center gap-1 text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 px-2.5 py-1.5 rounded-md border border-rose-200 transition-colors cursor-pointer"
+                              title={t.delete}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>{t.delete}</span>
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="flex flex-col md:flex-row h-[100dvh] w-full bg-[#F5F6F7] font-sans overflow-hidden">
@@ -3797,9 +4415,7 @@ export default function InternalChatbotApp() {
           {view === 'database' && renderDatabaseView()}
           {view === 'tasks' && renderTasksView()}
           {view === 'meetings' && renderMeetingsView()}
-          {view === 'contacts' && renderContactsView()}
-          {view === 'admin-contacts' && renderAdminContactsView()}
-          {view === 'users' && renderUserManagementView()}
+          {view === 'users' && currentRole === 'admin' && renderUserManagementView()}
           {view === 'branding' && renderBrandingView()}
         </div>
       </main>
@@ -3889,25 +4505,6 @@ export default function InternalChatbotApp() {
           {unreadCountFor('document') > 0 && (
             <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[10px] font-semibold rounded-full flex items-center justify-center tabular-nums leading-none">
               {unreadCountFor('document') > 99 ? '99+' : unreadCountFor('document')}
-            </span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => navigateToView('contacts')}
-          title={t.contacts}
-          aria-label={t.contacts}
-          className={`relative w-10 h-10 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
-            view === 'contacts'
-              ? 'bg-lark-50 text-[#1456F0] border-[#B9D0FB] shadow-xs'
-              : 'bg-slate-50/70 hover:bg-slate-100 text-slate-600 border-slate-200'
-          }`}
-        >
-          <Mail className="w-5 h-5" />
-          {unreadCountFor('employee') > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[10px] font-semibold rounded-full flex items-center justify-center tabular-nums leading-none">
-              {unreadCountFor('employee') > 99 ? '99+' : unreadCountFor('employee')}
             </span>
           )}
         </button>
