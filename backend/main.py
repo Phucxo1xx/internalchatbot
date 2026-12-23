@@ -1716,6 +1716,29 @@ def normalize_branding_color(color: str, fallback: str) -> str:
             return color.lower()
     return fallback
 
+def normalize_watermark_opacity(value, fallback: float = 0.25) -> float:
+    try:
+        numeric = float(value)
+    except (TypeError, ValueError):
+        return fallback
+    return round(max(0.05, min(0.85, numeric)), 2)
+
+def normalize_watermark_fit(value) -> str:
+    return "contain" if value == "contain" else "cover"
+
+def normalize_logo_transform(value) -> dict:
+    default = {"x": 0, "y": 0, "zoom": 1, "rotation": 0}
+    if not isinstance(value, dict):
+        return default
+    try:
+        x = max(-100, min(100, int(round(float(value.get("x", 0))))))
+        y = max(-100, min(100, int(round(float(value.get("y", 0))))))
+        zoom = round(max(0.5, min(3.0, float(value.get("zoom", 1)))), 2)
+        rotation = max(-180, min(180, int(round(float(value.get("rotation", 0))))))
+        return {"x": x, "y": y, "zoom": zoom, "rotation": rotation}
+    except (TypeError, ValueError):
+        return default
+
 def load_settings():
     if os.path.exists(SETTINGS_FILE):
         with open(SETTINGS_FILE, "r", encoding="utf-8") as f:
@@ -1724,13 +1747,19 @@ def load_settings():
         settings["bg_watermark_url"] = normalize_branding_image_url(settings.get("bg_watermark_url", ""))
         settings["left_sidebar_color"] = normalize_branding_color(settings.get("left_sidebar_color"), "#0f172a")
         settings["right_sidebar_color"] = normalize_branding_color(settings.get("right_sidebar_color"), "#ffffff")
+        settings["watermark_opacity"] = normalize_watermark_opacity(settings.get("watermark_opacity"), 0.25)
+        settings["watermark_fit"] = normalize_watermark_fit(settings.get("watermark_fit"))
+        settings["logo_transform"] = normalize_logo_transform(settings.get("logo_transform"))
         return settings
     return {
         "logo_url": "", 
         "bg_watermark_url": "",
         "company_name": "CorpAI Hub",
         "left_sidebar_color": "#0f172a",
-        "right_sidebar_color": "#ffffff"
+        "right_sidebar_color": "#ffffff",
+        "watermark_opacity": 0.25,
+        "watermark_fit": "cover",
+        "logo_transform": {"x": 0, "y": 0, "zoom": 1, "rotation": 0}
     }
 
 def save_settings(data):
@@ -1738,6 +1767,9 @@ def save_settings(data):
     data["bg_watermark_url"] = normalize_branding_image_url(data.get("bg_watermark_url", ""))
     data["left_sidebar_color"] = normalize_branding_color(data.get("left_sidebar_color"), "#0f172a")
     data["right_sidebar_color"] = normalize_branding_color(data.get("right_sidebar_color"), "#ffffff")
+    data["watermark_opacity"] = normalize_watermark_opacity(data.get("watermark_opacity"), 0.25)
+    data["watermark_fit"] = normalize_watermark_fit(data.get("watermark_fit"))
+    data["logo_transform"] = normalize_logo_transform(data.get("logo_transform"))
     os.makedirs("data", exist_ok=True)
     with open(SETTINGS_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
@@ -1759,6 +1791,9 @@ class BrandSettingsSchema(BaseModel):
     watermark_url: str = ""
     sidebar_left_color: str = "#0f172a"
     sidebar_right_color: str = "#ffffff"
+    watermark_opacity: float = 0.25
+    watermark_fit: str = "cover"
+    logo_transform: Optional[dict] = None
 
 def brand_settings_alias(settings: dict) -> dict:
     return {
@@ -1767,6 +1802,9 @@ def brand_settings_alias(settings: dict) -> dict:
         "watermark_url": normalize_branding_image_url(settings.get("bg_watermark_url", "")),
         "sidebar_left_color": normalize_branding_color(settings.get("left_sidebar_color"), "#0f172a"),
         "sidebar_right_color": normalize_branding_color(settings.get("right_sidebar_color"), "#ffffff"),
+        "watermark_opacity": normalize_watermark_opacity(settings.get("watermark_opacity"), 0.25),
+        "watermark_fit": normalize_watermark_fit(settings.get("watermark_fit")),
+        "logo_transform": normalize_logo_transform(settings.get("logo_transform")),
     }
 
 @app.get("/api/admin/brand-settings")
@@ -1785,6 +1823,9 @@ def save_brand_settings(settings: BrandSettingsSchema, request: Request):
             "bg_watermark_url": branding_settings["watermark_url"],
             "left_sidebar_color": branding_settings["sidebar_left_color"],
             "right_sidebar_color": branding_settings["sidebar_right_color"],
+            "watermark_opacity": branding_settings["watermark_opacity"],
+            "watermark_fit": branding_settings["watermark_fit"],
+            "logo_transform": branding_settings.get("logo_transform"),
         })
         save_settings(current_settings)
         return {
