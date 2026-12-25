@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import LogoCropModal from './components/LogoCropModal.jsx';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:8001`;
+const API_BASE_URL = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:8000`;
 
 const apiFetch = async (url, options = {}) => {
   const response = await fetch(url, { ...options, credentials: 'include' });
@@ -19,6 +19,77 @@ const apiFetch = async (url, options = {}) => {
   }
   return response;
 };
+
+function NotificationToast({ notification, icon, typeLabel, timeLabel, onSelect, onDismiss, closeLabel }) {
+  const [isVisible, setIsVisible] = useState(false);
+  const [isDismissing, setIsDismissing] = useState(false);
+  const dismissalStarted = useRef(false);
+  const autoDismissTimer = useRef(null);
+  const exitTimer = useRef(null);
+
+  const dismiss = () => {
+    if (dismissalStarted.current) return;
+    dismissalStarted.current = true;
+    window.clearTimeout(autoDismissTimer.current);
+    setIsDismissing(true);
+    exitTimer.current = window.setTimeout(() => onDismiss(notification.id), 250);
+  };
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setIsVisible(true));
+    autoDismissTimer.current = window.setTimeout(dismiss, 6000);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(autoDismissTimer.current);
+      window.clearTimeout(exitTimer.current);
+    };
+  }, [notification.id]);
+
+  return (
+    <div
+      role="alert"
+      className={`overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl transition-all duration-300 dark:border-slate-700 dark:bg-slate-800 ${
+        isVisible && !isDismissing ? 'translate-x-0 opacity-100' : 'translate-x-8 opacity-0'
+      }`}
+    >
+      <div className="flex items-start gap-3 p-3">
+        <button
+          type="button"
+          onClick={() => {
+            dismiss();
+            onSelect(notification);
+          }}
+          className="flex min-w-0 flex-1 gap-3 text-left cursor-pointer"
+        >
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-blue-100 bg-blue-50 text-blue-600 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-300">
+            {icon}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[11px] font-semibold text-blue-600 dark:text-blue-300">{typeLabel}</span>
+            <span className="mt-0.5 block text-sm font-semibold text-slate-800 dark:text-slate-100">{notification.title}</span>
+            <span className="mt-0.5 block text-xs leading-relaxed text-slate-600 dark:text-slate-300">{notification.message}</span>
+            <span className="mt-1.5 block text-[11px] text-slate-400">{timeLabel}</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={dismiss}
+          title={closeLabel}
+          aria-label={closeLabel}
+          className="shrink-0 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+      <div className="h-1 bg-slate-100 dark:bg-slate-700">
+        <div
+          className="h-full origin-left bg-blue-500"
+          style={{ animation: 'corpai-toast-countdown 6s linear forwards' }}
+        />
+      </div>
+    </div>
+  );
+}
 
 const normalizeBrandingImageUrl = (url = '') => {
   if (!url) return '';
@@ -77,7 +148,7 @@ const TRANSLATIONS = {
     logout: 'Đăng xuất',
     uploadBtn: 'Tải tài liệu lên',
     placeholder: 'Nhắn cho trợ lý nội bộ... (Enter để gửi, Shift+Enter xuống dòng)',
-    securityFooter: 'Chạy cục bộ trên Ollama (qwen2.5:3b) · Dữ liệu lưu trong mạng nội bộ.',
+    securityFooter: 'Chạy cục bộ trên Ollama (qwen2.5:0.5b) · Dữ liệu lưu trong mạng nội bộ.',
     airGapped: 'Nội bộ · Ollama',
     download: 'Tải file gốc',
     thinking: 'Đang tra cứu dữ liệu nội bộ...',
@@ -394,7 +465,7 @@ const TRANSLATIONS = {
     logout: 'Sign out',
     uploadBtn: 'Upload file',
     placeholder: 'Message internal assistant... (Enter to send, Shift+Enter for new line)',
-    securityFooter: 'Running locally on Ollama (qwen2.5:3b) · Internal data stays on-premise.',
+    securityFooter: 'Running locally on Ollama (qwen2.5:0.5b) · Internal data stays on-premise.',
     airGapped: 'Local · Ollama',
     download: 'Download',
     thinking: 'Searching internal workspace...',
@@ -711,7 +782,7 @@ const TRANSLATIONS = {
     logout: 'Abmelden',
     uploadBtn: 'Dokument hochladen',
     placeholder: 'Nachricht an internen Assistenten... (Enter zum Senden, Shift+Enter für Zeilenumbruch)',
-    securityFooter: 'Läuft lokal über Ollama (qwen2.5:3b) · Interne Daten bleiben im Unternehmensnetz.',
+    securityFooter: 'Läuft lokal über Ollama (qwen2.5:0.5b) · Interne Daten bleiben im Unternehmensnetz.',
     airGapped: 'Lokal · Ollama',
     download: 'Herunterladen',
     thinking: 'Interne Daten werden durchsucht...',
@@ -1174,10 +1245,29 @@ export default function InternalChatbotApp() {
 
   const toggleDarkMode = () => setDarkMode(prev => !prev);
 
-  const navigateToView = (nextView) => {
+  const navigateToView = async (nextView) => {
+    const notificationType = {
+      database: 'document',
+      meetings: 'meeting',
+      tasks: 'task',
+      users: currentRole === 'admin' ? 'employee' : null
+    }[nextView];
+    let notificationUpdateFailed = false;
+
+    if (notificationType && unreadCountFor(notificationType) > 0) {
+      try {
+        await markNotificationRead(null, notificationType);
+      } catch (error) {
+        console.error('Unable to mark view notifications as read:', error);
+        setNotificationError(t.notificationsUpdateError);
+        setIsNotificationSidebarOpen(true);
+        notificationUpdateFailed = true;
+      }
+    }
+
     setView(nextView);
     setSidebarOpen(false);
-    setIsNotificationSidebarOpen(false);
+    if (!notificationUpdateFailed) setIsNotificationSidebarOpen(false);
   };
 
   const renderThemeToggleButton = () => (
@@ -1212,8 +1302,10 @@ export default function InternalChatbotApp() {
   const [showLogoCropModal, setShowLogoCropModal] = useState(false);
 
   const [notifications, setNotifications] = useState([]);
+  const [toastNotifications, setToastNotifications] = useState([]);
   const [notificationError, setNotificationError] = useState('');
   const [isNotificationSidebarOpen, setIsNotificationSidebarOpen] = useState(false);
+  const seenNotificationIds = useRef(null);
 
   // 2. Fetch cấu hình cài đặt từ Backend khi vừa mở App
   useEffect(() => {
@@ -1457,6 +1549,8 @@ export default function InternalChatbotApp() {
     setMeetings([]);
     setTasks([]);
     setNotifications([]);
+    setToastNotifications([]);
+    seenNotificationIds.current = null;
     setNotificationError('');
     setIsNotificationSidebarOpen(false);
     setChats([{ id: 'chat-1', title: '', isInitialSample: true, messages: [] }]);
@@ -1655,7 +1749,24 @@ export default function InternalChatbotApp() {
       const response = await apiFetch(`${API_BASE_URL}/api/notifications`);
       if (!response.ok) throw new Error(`Notification request failed (${response.status})`);
       const data = await response.json();
-      setNotifications(data.notifications || []);
+      const incomingNotifications = data.notifications || [];
+      const previouslySeenIds = seenNotificationIds.current;
+      if (previouslySeenIds) {
+        const incomingById = new Map(incomingNotifications.map(item => [item.id, item]));
+        const newlyReceived = incomingNotifications.filter(
+          item => item.id && !item.is_read && !previouslySeenIds.has(item.id)
+        );
+        setToastNotifications(previous => {
+          const activeToasts = previous.filter(
+            item => incomingById.has(item.id) && !incomingById.get(item.id).is_read
+          );
+          const activeToastIds = new Set(activeToasts.map(item => item.id));
+          const newToasts = newlyReceived.filter(item => !activeToastIds.has(item.id));
+          return [...activeToasts, ...newToasts].slice(-3);
+        });
+      }
+      seenNotificationIds.current = new Set(incomingNotifications.map(item => item.id));
+      setNotifications(incomingNotifications);
       setNotificationError('');
     } catch (error) {
       console.error('Unable to fetch notifications:', error);
@@ -1663,13 +1774,14 @@ export default function InternalChatbotApp() {
     }
   };
 
-  const markNotificationRead = async (notificationId = null) => {
+  const markNotificationRead = async (notificationId = null, notificationType = null) => {
     if (!userInfo?.user_id) return;
     const response = await apiFetch(`${API_BASE_URL}/api/notifications/read`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        notification_id: notificationId
+        notification_id: notificationId,
+        notification_type: notificationType
       })
     });
     if (response.status === 404 && notificationId) {
@@ -1678,11 +1790,19 @@ export default function InternalChatbotApp() {
     }
     if (!response.ok) throw new Error(`Unable to update notifications (${response.status})`);
     setNotifications(prev => prev.map(item => (
-      notificationId && item.id !== notificationId ? item : { ...item, is_read: true }
+      (notificationId && item.id !== notificationId)
+      || (notificationType && item.type !== notificationType)
+        ? item
+        : { ...item, is_read: true }
     )));
     setNotificationError('');
     return true;
   };
+
+  useEffect(() => {
+    seenNotificationIds.current = null;
+    setToastNotifications([]);
+  }, [userInfo?.user_id]);
 
   useEffect(() => {
     if (!isLoggedIn || !userInfo?.user_id) {
@@ -1699,10 +1819,15 @@ export default function InternalChatbotApp() {
   const unreadCountFor = type => notifications.filter(item => item.type === type && !item.is_read).length;
 
   const handleNotificationClick = async (notification) => {
-    try {
-      if (!notification.is_read && !await markNotificationRead(notification.id)) return;
-    } catch (error) {
-      console.error('Unable to mark notification as read:', error);
+    if (!notification.is_read) {
+      try {
+        if (!await markNotificationRead(notification.id)) return;
+      } catch (error) {
+        console.error('Unable to mark notification as read:', error);
+        setNotificationError(t.notificationsUpdateError);
+        setIsNotificationSidebarOpen(true);
+        return;
+      }
     }
     setIsNotificationSidebarOpen(false);
     if (notification.target_view === 'contacts') {
@@ -2115,7 +2240,8 @@ export default function InternalChatbotApp() {
     try {
       const params = new URLSearchParams({
         month: String(currentCalendarDate.getMonth() + 1),
-        year: String(currentCalendarDate.getFullYear())
+        year: String(currentCalendarDate.getFullYear()),
+        lang
       });
       await downloadApiPdf(
         `${API_BASE_URL}/api/meetings/export-month-pdf?${params}`,
@@ -4636,6 +4762,28 @@ export default function InternalChatbotApp() {
             </div>
           </aside>
         </>
+      )}
+
+      {isLoggedIn && toastNotifications.length > 0 && (
+        <div
+          aria-label={t.notificationsTitle}
+          className="fixed bottom-20 right-4 z-[70] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 md:bottom-5 md:right-20"
+        >
+          {toastNotifications.map(notification => (
+            <NotificationToast
+              key={notification.id}
+              notification={notification}
+              icon={getNotificationIcon(notification.type)}
+              typeLabel={getNotificationTypeLabel(notification.type)}
+              timeLabel={formatNotificationTime(notification.created_at)}
+              closeLabel={t.notificationsClose}
+              onSelect={handleNotificationClick}
+              onDismiss={notificationId => setToastNotifications(previous => (
+                previous.filter(item => item.id !== notificationId)
+              ))}
+            />
+          ))}
+        </div>
       )}
 
       {/* MOBILE BOTTOM NAVIGATION BAR */}

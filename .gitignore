@@ -23,6 +23,7 @@ backend/chroma_db/
 backend/uploaded_docs/
 backend/uploads/
 backend/data/
+backend/data/**
 backend/*.json
 backend/__pycache__/
 

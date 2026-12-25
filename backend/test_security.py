@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -43,6 +44,25 @@ class UserBootstrapTests(unittest.TestCase):
             main.pwd_context.verify(
                 "unique-bootstrap-test",
                 users["ROOT001"]["password_hash"],
+            )
+        )
+
+    def test_configured_bootstrap_recovers_from_existing_empty_users_file(self):
+        main.save_json(self.users_file, {})
+
+        with patch.dict(
+            os.environ,
+            {"CORPAI_INITIAL_ADMIN_PASSWORD": "unique-bootstrap-test"},
+            clear=True,
+        ):
+            users = main.load_users()
+
+        self.assertEqual(set(users), {"ADMIN01"})
+        self.assertEqual(main.load_json(self.users_file, {}), users)
+        self.assertTrue(
+            main.pwd_context.verify(
+                "unique-bootstrap-test",
+                users["ADMIN01"]["password_hash"],
             )
         )
 
@@ -252,6 +272,49 @@ class AuthorizationTests(unittest.TestCase):
         admin_notifications = self.client.get("/api/notifications").json()["notifications"]
         self.assertEqual({item["id"] for item in admin_notifications}, {"older", "newer"})
 
+    def test_marking_view_notification_type_read_only_marks_that_type_for_user(self):
+        main.save_json(self.notifications_file, {
+            "items": [
+                {
+                    "id": "task-alert",
+                    "type": "task",
+                    "title": "Task updated",
+                    "message": "",
+                    "target_view": "tasks",
+                    "created_at": "2026-12-22T10:00:00+00:00",
+                    "recipient_user_ids": ["NV001"],
+                    "recipient_roles": ["admin"],
+                    "read_by": [],
+                },
+                {
+                    "id": "document-alert",
+                    "type": "document",
+                    "title": "Document uploaded",
+                    "message": "",
+                    "target_view": "database",
+                    "created_at": "2026-12-22T09:00:00+00:00",
+                    "recipient_user_ids": ["NV001"],
+                    "recipient_roles": ["admin"],
+                    "read_by": [],
+                },
+            ],
+        })
+        self.login(self.hr_client, "NV001")
+
+        response = self.hr_client.post(
+            "/api/notifications/read",
+            json={"notification_type": "task"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        notifications = self.hr_client.get("/api/notifications").json()["notifications"]
+        read_status = {item["id"]: item["is_read"] for item in notifications}
+        self.assertEqual(read_status, {"task-alert": True, "document-alert": False})
+
+        self.login(self.client, "ADMIN01")
+        admin_notifications = self.client.get("/api/notifications").json()["notifications"]
+        self.assertTrue(all(not item["is_read"] for item in admin_notifications))
+
     def test_browser_preflight_is_allowed_for_the_frontend_origin(self):
         response = self.client.options(
             "/api/chat",
@@ -370,6 +433,62 @@ class AuthorizationTests(unittest.TestCase):
         self.assertEqual(store["items"][0]["title"], "Tài liệu đã cập nhật: hr-policy.pdf")
         self.assertEqual(store["items"][0]["resource_id"], "hr-policy.pdf")
 
+    def test_builtin_document_roles_work_without_current_role_accounts(self):
+        from langchain_core.documents import Document
+
+        self.login(self.client, "ADMIN01")
+        self.users.pop("NV002")
+
+        update_response = self.client.post(
+            "/api/documents/update-meta",
+            json={
+                "filename": "hr-policy.pdf",
+                "category_tag": "IT",
+                "access_role": "it",
+                "allow_download": "role_based",
+            },
+        )
+
+        self.assertEqual(update_response.status_code, 200)
+        self.assertTrue(
+            main.document_is_accessible({"access": "it"}, "it")
+        )
+
+        with patch.object(
+            main,
+            "PyPDFLoader",
+            return_value=SimpleNamespace(
+                load=lambda: [Document(page_content="IT document content", metadata={"page": 0})]
+            ),
+        ), patch.object(
+            main,
+            "embeddings",
+            SimpleNamespace(embed_documents=lambda texts: [[0.1, 0.2] for _ in texts]),
+        ), patch.object(main.collection, "add", create=True) as add_document:
+            upload_response = self.client.post(
+                "/api/upload",
+                files={"file": ("it-document.pdf", b"test pdf", "application/pdf")},
+                data={"access_role": "it"},
+            )
+
+        self.assertEqual(upload_response.status_code, 200)
+        self.assertEqual(
+            add_document.call_args.kwargs["metadatas"][0]["access"],
+            "it",
+        )
+
+        invalid_response = self.client.post(
+            "/api/documents/update-meta",
+            json={
+                "filename": "hr-policy.pdf",
+                "category_tag": "Unknown",
+                "access_role": "finance",
+                "allow_download": "role_based",
+            },
+        )
+        self.assertEqual(invalid_response.status_code, 400)
+        self.assertEqual(invalid_response.json()["detail"], "Unknown document access role.")
+
     def test_user_creation_notifies_admin_and_the_new_employee(self):
         self.login(self.client, "ADMIN01")
         with patch.object(main, "save_users"):
@@ -460,6 +579,39 @@ class AuthorizationTests(unittest.TestCase):
             "MTG010",
         )
 
+    def test_monthly_meeting_pdf_matches_selected_language(self):
+        from pypdf import PdfReader
+
+        self.login(self.client, "ADMIN01")
+        meeting = {
+            "id": "MTG010",
+            "title": "Planning",
+            "date": "2027-01-01",
+            "start_time": "09:00",
+            "end_time": "10:00",
+            "location": "Room A",
+            "lead": "Admin",
+            "attendees": [{"name": "HR Employee"}],
+        }
+        expected_labels = {
+            "vi": ["LỊCH CUỘC HỌP THÁNG 01/2027", "Ngày", "Địa điểm"],
+            "en": ["MEETING SCHEDULE FOR 01/2027", "Date", "Location"],
+            "de": ["MEETINGPLAN FÜR 01/2027", "Datum", "Ort"],
+        }
+
+        with patch.object(main, "load_meetings", return_value=[meeting]):
+            for language, labels in expected_labels.items():
+                response = self.client.get(
+                    "/api/meetings/export-month-pdf",
+                    params={"month": 1, "year": 2027, "lang": language},
+                )
+
+                self.assertEqual(response.status_code, 200)
+                pdf = PdfReader(main.io.BytesIO(response.content))
+                text = "\n".join(page.extract_text() for page in pdf.pages)
+                for label in labels:
+                    self.assertIn(label, text)
+
     def test_document_delete_notifies_users_who_had_access(self):
         self.login(self.client, "ADMIN01")
         metadata_file = os.path.join(self.temp_dir.name, "documents_meta.json")
@@ -479,6 +631,7 @@ class AuthorizationTests(unittest.TestCase):
         contacts = [
             {"user_id": "ADMIN01", "name": "Admin", "email": "admin@corp.com", "department": "Management", "position": "Admin"},
             {"user_id": "NV001", "name": "Old HR Name", "email": "hr@corp.com", "department": "HR", "position": "Manager"},
+            {"user_id": "NV099", "name": "Former Employee", "email": "", "department": "", "position": ""},
         ]
 
         with patch.object(main, "load_contacts", return_value=contacts):
@@ -495,6 +648,7 @@ class AuthorizationTests(unittest.TestCase):
         self.assertEqual(contacts_by_id["NV003"]["role"], "sales")
         self.assertEqual(contacts_by_id["NV003"]["email"], "")
         self.assertNotIn("password_hash", contacts_by_id["NV003"])
+        self.assertFalse(contacts_by_id["NV099"]["is_active"])
 
         with patch.object(main, "load_contacts", return_value=contacts), \
                 patch.object(main, "load_meetings", return_value=[]), \
@@ -513,7 +667,7 @@ class AuthorizationTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         saved_attendees = save_meetings.call_args.args[0][0]["attendees"]
-        self.assertIn("NV003", {attendee["user_id"] for attendee in saved_attendees})
+        self.assertEqual(saved_attendees, [])
 
         self.users["NV003"]["is_active"] = False
         with patch.object(main, "load_contacts", return_value=contacts):
@@ -526,6 +680,66 @@ class AuthorizationTests(unittest.TestCase):
                 if contact["user_id"] == "NV003"
             )
         )
+
+    def test_meeting_attendees_control_access_and_use_live_account_names(self):
+        self.login(self.client, "ADMIN01")
+        self.login(self.hr_client, "NV001")
+        self.login(self.sales_client, "NV003")
+        with patch.object(main, "load_meetings", return_value=[]), \
+                patch.object(main, "save_meetings") as save_meetings:
+            response = self.client.post(
+                "/api/meetings/manage",
+                json={
+                    "title": "Team meeting",
+                    "date": "2026-12-23",
+                    "start_time": "09:00",
+                    "end_time": "10:00",
+                    "location": "Room A",
+                    "secretary": "NV001",
+                    "attendees": [
+                        {
+                            "user_id": "nv001",
+                            "name": "Forged Name",
+                            "status": "present",
+                            "reason": "",
+                        },
+                    ],
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        meeting = save_meetings.call_args.args[0][0]
+        self.assertEqual(meeting["attendees"][0]["name"], "HR Employee")
+        self.assertTrue(main.meeting_is_visible(meeting, {"user_id": "NV001", "role": "hr"}))
+        self.assertFalse(main.meeting_is_visible(meeting, {"user_id": "NV003", "role": "sales"}))
+        notification = main.load_notification_store()["items"][0]
+        self.assertEqual(notification["recipient_user_ids"], ["NV001"])
+
+    def test_meeting_rejects_inactive_attendee_accounts(self):
+        self.login(self.client, "ADMIN01")
+        self.users["NV002"]["is_active"] = False
+        with patch.object(main, "load_meetings", return_value=[]):
+            response = self.client.post(
+                "/api/meetings/manage",
+                json={
+                    "title": "Team meeting",
+                    "date": "2026-12-23",
+                    "start_time": "09:00",
+                    "end_time": "10:00",
+                    "location": "Room A",
+                    "attendees": [
+                        {
+                            "user_id": "NV002",
+                            "name": "IT Employee",
+                            "status": "present",
+                            "reason": "",
+                        },
+                    ],
+                },
+            )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("not an active employee account", response.json()["detail"])
 
     def test_chat_uses_session_role_and_requests_a_concise_response(self):
         self.login(self.hr_client, "NV001")
@@ -550,6 +764,62 @@ class AuthorizationTests(unittest.TestCase):
         self.assertIn("put each key point on its own line", prompts[0])
         self.assertIn("use short bullet points", prompts[0])
         self.assertIn("Do not repeat sources", prompts[0])
+        self.assertIn("Write every part of your answer only in English", prompts[0])
+
+    def test_upcoming_meeting_chat_uses_schedule_and_selected_language(self):
+        self.login(self.client, "ADMIN01")
+        future_date = (datetime.now() + timedelta(days=3)).strftime("%Y-%m-%d")
+        past_date = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+        meetings = [
+            {
+                "id": "MTG-FUTURE",
+                "date": future_date,
+                "start_time": "10:30",
+                "end_time": "11:30",
+                "title": "Planning session",
+                "location": "Room A",
+                "attendees": [{"user_id": "ADMIN01"}],
+            },
+            {
+                "id": "MTG-PAST",
+                "date": past_date,
+                "start_time": "10:30",
+                "end_time": "11:30",
+                "title": "Past meeting",
+                "location": "Room B",
+                "attendees": [{"user_id": "ADMIN01"}],
+            },
+        ]
+        expected_by_language = {
+            "vi": "cuộc họp sắp tới",
+            "en": "upcoming meeting",
+            "de": "anstehenden Besprechungen",
+        }
+
+        with patch.object(main, "load_meetings", return_value=meetings), \
+                patch.object(main, "embeddings", SimpleNamespace(
+                    embed_query=lambda query: self.fail("Meeting questions should not query documents")
+                )), patch.object(main, "llm", SimpleNamespace(
+                    invoke=lambda prompt: self.fail("Meeting questions should not use the LLM")
+                )):
+            for language, expected_text in expected_by_language.items():
+                response = self.client.post(
+                    "/api/chat",
+                    json={
+                        "messages": [{
+                            "role": "user",
+                            "content": "Sắp tới tôi có lịch họp gì?",
+                        }],
+                        "language": language,
+                    },
+                )
+
+                self.assertEqual(response.status_code, 200)
+                answer = response.json()["response"]
+                self.assertIn(expected_text, answer)
+                self.assertIn("Planning session", answer)
+                self.assertNotIn("Past meeting", answer)
+                self.assertEqual(response.json()["citations"], [])
 
     def test_chat_prioritizes_a_named_file_instead_of_other_documents(self):
         self.login(self.client, "ADMIN01")
